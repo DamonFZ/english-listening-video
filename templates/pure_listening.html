@@ -48,7 +48,6 @@
           bottomSafeY: H - 220,   // 底部安全区起始 Y（220px 纯白留白，避开视频号/抖音底栏）
           titleAlign: "center",
           titleText: "英语听力：哪张图是对的？",
-          cardA: "A", cardB: "B",
         };
       }
       // 默认横屏：单一复合图最大化
@@ -106,26 +105,14 @@
       }
     }
 
-    function drawBadge(letter, cx, cy) {
-      // 蓝底白边粗体白字圆形徽标（覆盖原图自带的徽标，保证一致视觉）
-      const r = 46;
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = "#2563eb";     // 蓝底
-      ctx.fill();
-      ctx.lineWidth = 4; ctx.strokeStyle = "#FFFFFF"; ctx.stroke(); // 白边
-      ctx.fillStyle = "#FFFFFF";     // 白字
-      ctx.font = "bold 48px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(letter, cx, cy + 3);
-    }
-
     function drawStackedCards() {
       const lp = layoutParams();
-      drawCard(state.imgA, lp.topCardArea, "A", lp.cardA);
-      drawCard(state.imgB, lp.bottomCardArea, "B", lp.cardB);
+      drawCard(state.imgA, lp.topCardArea);
+      drawCard(state.imgB, lp.bottomCardArea);
     }
 
-    function drawCard(img, area, badgeLetter, _letterKey) {
+    // 卡片图内自带 A/B 徽标，此处不再额外绘制
+    function drawCard(img, area) {
       // 卡片底（纯白，不画边框，靠圆角卡片与画布的反差出层次）
       roundRect(area.x, area.y, area.w, area.h, 28);
       ctx.fillStyle = "#FFFFFF"; ctx.fill();
@@ -141,8 +128,6 @@
         ctx.font = "32px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText("（图片加载中）", area.x + area.w / 2, area.y + area.h / 2);
       }
-      // 左上蓝圆徽标（覆盖原图自带）
-      drawBadge(badgeLetter, area.x + 60, area.y + 60);
     }
 
     function roundRect(x, y, w, h, r) {
