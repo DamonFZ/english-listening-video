@@ -37,14 +37,18 @@
 
     function layoutParams() {
       if (orient === "portrait") {
+        // 上 A 下 B 等大：标题下方 → 底部安全区之间，扣除间距后平分
+        const gap = 56;
+        const topY = 170;
+        const cardH = (H - 220 - topY - gap) / 2;
         return {
           titleY: 110,
           titleSize: 58,
           // 兜底：竖屏也提供 imgArea（contain 单一复合图用）
           imgArea: { x: 72, y: 170, w: 936, h: 1420 },
-          topCardArea: { x: 72, y: 170, w: 936, h: 780 },
-          bottomCardArea: { x: 72, y: 1020, w: 936, h: 680 },
-          gapBetween: 56,
+          topCardArea: { x: 72, y: topY, w: 936, h: cardH },
+          bottomCardArea: { x: 72, y: topY + cardH + gap, w: 936, h: cardH },
+          gapBetween: gap,
           bottomSafeY: H - 220,   // 底部安全区起始 Y（220px 纯白留白，避开视频号/抖音底栏）
           titleAlign: "center",
           titleText: "英语听力：哪张图是对的？",
