@@ -109,24 +109,50 @@
       }
     }
 
+    // 竖屏卡片样式：深色圆角边框 + 白色内衬；卡片宽度随图自适应，上下两张取同一宽度以保证等大
+    const CARD = { pad: 26, radius: 48, lineW: 8, color: "#334155" };
+
+    function fittedWidth(img, maxW, maxH) {
+      return img.naturalWidth * Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+    }
+
     function drawStackedCards() {
       const lp = layoutParams();
-      drawCard(state.imgA, lp.topCardArea);
-      drawCard(state.imgB, lp.bottomCardArea);
+      const top = lp.topCardArea, bottom = lp.bottomCardArea;
+      const innerH = top.h - 2 * CARD.pad;
+      let imgW = 0;
+      [state.imgA, state.imgB].forEach((img) => {
+        if (img && img.complete && img.naturalWidth) {
+          imgW = Math.max(imgW, fittedWidth(img, top.w - 2 * CARD.pad, innerH));
+        }
+      });
+      const cardW = (imgW ? imgW + 2 * CARD.pad : top.w);
+      const x = (W - cardW) / 2;
+      drawCard(state.imgA, { x: x, y: top.y, w: cardW, h: top.h });
+      drawCard(state.imgB, { x: x, y: bottom.y, w: cardW, h: bottom.h });
     }
 
     // 卡片图内自带 A/B 徽标，此处不再额外绘制
     function drawCard(img, area) {
-      // 卡片底（纯白，不画边框，靠圆角卡片与画布的反差出层次）
-      roundRect(area.x, area.y, area.w, area.h, 28);
+      // 白色卡片底 + 深色圆角边框
+      roundRect(area.x, area.y, area.w, area.h, CARD.radius);
       ctx.fillStyle = "#FFFFFF"; ctx.fill();
+      ctx.lineWidth = CARD.lineW; ctx.strokeStyle = CARD.color; ctx.stroke();
 
+      const inner = {
+        x: area.x + CARD.pad, y: area.y + CARD.pad,
+        w: area.w - 2 * CARD.pad, h: area.h - 2 * CARD.pad,
+      };
       if (img && img.complete && img.naturalWidth) {
         const iw = img.naturalWidth, ih = img.naturalHeight;
-        const scale = Math.min(area.w / iw, area.h / ih) * 0.96;   // 稍留内边距
+        const scale = Math.min(inner.w / iw, inner.h / ih);
         const dw = iw * scale, dh = ih * scale;
-        const dx = area.x + (area.w - dw) / 2, dy = area.y + (area.h - dh) / 2;
+        const dx = inner.x + (inner.w - dw) / 2, dy = inner.y + (inner.h - dh) / 2;
+        ctx.save();
+        roundRect(inner.x, inner.y, inner.w, inner.h, CARD.radius - CARD.pad);
+        ctx.clip();   // 图随内衬圆角裁切
         ctx.drawImage(img, dx, dy, dw, dh);
+        ctx.restore();
       } else {
         ctx.fillStyle = "#9ca3af";
         ctx.font = "32px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
