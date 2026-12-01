@@ -249,7 +249,7 @@
 #### 4. 可出图 A/B 对比听力选题池
 
 - [ ] 单一颜色：图A 红色苹果 vs 图B 绿色苹果（`What colour is it? It's red.`）
-- [ ] 颜色动物：图A 黄色鸭子 a yellow duck vs 图B 棕色熊 a brown bear（`I see a yellow duck.`）
+- [x] 颜色动物：图A 黄色鸭子 a yellow duck vs 图B 棕色熊 a brown bear（`I see a yellow duck.`）（2026-12-01 · pep_g3_u5_yellow_duck.png）
 - [ ] 颜色混合：图A 红+蓝→紫 vs 图B 蓝+黄→绿（`Red and blue make purple.`）
 - [ ] 颜色喜好：图A 红花 vs 图B 粉花（`I like red and pink flowers.`）
 - [ ] 颜色含义：图A 红灯 "No" vs 图B 绿灯 "Go"（`Red can say "No!" Green can say "Go!"`）

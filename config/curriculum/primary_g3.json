@@ -1,0 +1,18 @@
+{
+  "level": "primary_g3",
+  "name": "小学三年级",
+  "stage": "primary",
+  "grade": 3,
+  "description": "小学三年级英语听力，主打“看图二选一”题型。知识点以 docs/curriculum/pep_g3_up_2024.md 为准；本配置仅提供 TTS 音色与语速等渲染参数。",
+  "tts": {
+    "voice_type": "en_female_female_tutor_ms-jenny_uranus_bigtts",
+    "speed_ratio": 0.9,
+    "pause_ms": 600,
+    "read_times": 2,
+    "note": "V3 seed-tts-2.0 兼容音色；小学阶段语速略慢、停顿略长，便于跟读与理解。与 primary_g4 共用同一小学英语朗读音色。"
+  },
+  "units": [],
+  "core_vocabulary": [],
+  "core_sentences": [],
+  "contrast_dimensions": []
+}
