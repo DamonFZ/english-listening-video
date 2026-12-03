@@ -22,6 +22,7 @@ CANVAS_W, CANVAS_H = 2560, 1440
 GAP_RATIO = 0.10
 WHITE_THRESHOLD = 248
 CORNER_BOX = 320  # 移植圆角时取用的角部区域边长（需大于任何圆角半径）
+FALLBACK_RADIUS = 56  # 圆角无法从原图识别时的兜底半径
 
 
 def content_mask(im: Image.Image) -> Image.Image:
@@ -53,6 +54,13 @@ def corner_outside(mask: Image.Image, seed: tuple[int, int], box: tuple[int, int
     k = box[2] - box[0]
     out = outside_corner(mask, seed).crop(box)
     widths = [(out.crop((0, y, k, y + 1)).getbbox() or (0, 0, 0, 0))[2] for y in range(k)]
+    if widths[0] > FALLBACK_RADIUS * 2:
+        # 第一行就比正常圆角宽得多：贴边画面整体接近纯白，无法可靠区分外部，改画固定圆角
+        r = FALLBACK_RADIUS
+        drawn = Image.new("L", (k, k), 0)
+        ImageDraw.Draw(drawn).ellipse((0, 0, 2 * r - 2, 2 * r - 2), fill=255)
+        drawn = ImageChops.invert(drawn).crop((0, 0, r, r))
+        return drawn
     tail = sorted(widths[k // 2:])
     edge = tail[len(tail) // 2]  # 圆角结束后只剩边缘柔边，取其中位宽度
     limit = next((y for y in range(1, k) if env(widths, y) <= edge + 6), k)
