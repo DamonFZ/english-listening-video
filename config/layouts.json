@@ -16,12 +16,12 @@
     "name": "竖屏 9:16",
     "width": 1080,
     "height": 1920,
-    "title": { "y": 110, "font_size": 58, "color": "#1f2937" },
+    "title": { "y": 240, "font_size": 58, "color": "#1f2937" },
     "image": {
-      "area": { "x": 72, "y": 170, "w": 936, "h": 1420 },
+      "area": { "x": 72, "y": 320, "w": 936, "h": 1270 },
       "mode": "stacked_ab",
       "gap_between_cards": 56,
-      "top_safe_area": 130,
+      "top_safe_area": 300,
       "bottom_safe_area": 220,
       "card_max_width_ratio": 0.86,
       "card_max_height_ratio": 0.40

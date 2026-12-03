@@ -39,13 +39,14 @@
       if (orient === "portrait") {
         // 上 A 下 B 等大：标题下方 → 底部安全区之间，扣除间距后平分
         const gap = 56;
-        const topY = 170;
+        // 顶部留白：抖音顶部状态栏与栏目栏会遮挡画面上缘，标题与卡片整体下移
+        const topY = 320;
         const cardH = (H - 220 - topY - gap) / 2;
         return {
-          titleY: 110,
+          titleY: 240,
           titleSize: 58,
           // 兜底：竖屏也提供 imgArea（contain 单一复合图用）
-          imgArea: { x: 72, y: 170, w: 936, h: 1420 },
+          imgArea: { x: 72, y: 320, w: 936, h: 1270 },
           topCardArea: { x: 72, y: topY, w: 936, h: cardH },
           bottomCardArea: { x: 72, y: topY + cardH + gap, w: 936, h: cardH },
           gapBetween: gap,
