@@ -55,8 +55,18 @@ def corner_outside(mask: Image.Image, seed: tuple[int, int], box: tuple[int, int
     widths = [(out.crop((0, y, k, y + 1)).getbbox() or (0, 0, 0, 0))[2] for y in range(k)]
     tail = sorted(widths[k // 2:])
     edge = tail[len(tail) // 2]  # 圆角结束后只剩边缘柔边，取其中位宽度
-    limit = next((y for y in range(1, k) if widths[y] <= edge + 6), k)
-    return out.crop((0, 0, widths[0] + 4, limit + 2))
+    limit = next((y for y in range(1, k) if env(widths, y) <= edge + 6), k)
+    # 真正的圆角逐行变窄；某行突然变宽说明漫水填充漏进了贴边的近白画面，
+    # 因此每一行只保留到此前最窄的宽度（包络），漏进来的部分被裁掉
+    kept = Image.new("L", (k, limit + 2), 0)
+    for y in range(limit + 2):
+        kept.paste(out.crop((0, y, env(widths, y) + 3, y + 1)), (0, y))
+    return kept
+
+
+def env(widths: list[int], y: int) -> int:
+    """第 0～y 行宽度的最小值。"""
+    return min(widths[: y + 1])
 
 
 def to_square(card: Image.Image) -> tuple[Image.Image, int, int]:
@@ -82,12 +92,12 @@ def to_square(card: Image.Image) -> tuple[Image.Image, int, int]:
     mask = content_mask(card)
     tl = corner_outside(mask, (0, 0), (0, 0, k, k))
     if cut_top:
-        # 新的左上、右上角 ← 原图左上、右上角的外部形状
-        tr = ImageOps.mirror(corner_outside(mask, (w - 1, 0), (w - k, 0, w, k)))
+        # 新的左上、右上角 ← 原图左上、右上角的外部形状（右上角先镜像成左上角再计算）
+        tr = ImageOps.mirror(corner_outside(ImageOps.mirror(mask), (0, 0), (0, 0, k, k)))
         patches = [(tl, (0, 0)), (tr, (s - tr.size[0], 0))]
     else:
-        # 新的左上、左下角 ← 原图左上、左下角的外部形状
-        bl = ImageOps.flip(corner_outside(mask, (0, h - 1), (0, h - k, k, h)))
+        # 新的左上、左下角 ← 原图左上、左下角的外部形状（左下角先翻转成左上角再计算）
+        bl = ImageOps.flip(corner_outside(ImageOps.flip(mask), (0, 0), (0, 0, k, k)))
         patches = [(tl, (0, 0)), (bl, (0, s - bl.size[1]))]
     white_area = Image.new("L", square.size, 0)
     for patch, pos in patches:
