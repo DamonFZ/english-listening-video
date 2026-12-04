@@ -115,13 +115,27 @@ def to_square(card: Image.Image) -> tuple[Image.Image, int, int]:
     return Image.composite(square, white, alpha), cut_top, cut_left
 
 
+def robust_bbox(mask: Image.Image, step: int = 8, min_ratio: float = 0.4) -> tuple[int, int, int, int] | None:
+    """卡片内容的包围盒：按 step 像素分块，非白占比 >= min_ratio 的块才算内容。"""
+    w, h = mask.size
+    sw, sh = max(1, w // step), max(1, h // step)
+    small = mask.resize((sw, sh), Image.BOX).point(lambda p: 255 if p >= 255 * min_ratio else 0)
+    box = small.getbbox()
+    if box is None:
+        return None
+    return (max(0, box[0] * step - 2), max(0, box[1] * step - 2),
+            min(w, box[2] * step + 2), min(h, box[3] * step + 2))
+
+
 def normalize(src: Path, dst: Path) -> None:
     tmp_dir = dst.parent / "_tmp_split"
     left, right = split_ab_image_white_gap(src, tmp_dir)
     cards = []
     for p in (left, right):
         im = Image.open(p).convert("RGB")
-        bbox = content_mask(im).getbbox()
+        # 缩小后再取包围盒：只有一列/一行里足够多（约 40%）的像素非白才算卡片内容，
+        # 避免压缩噪点形成的零星“近白”像素把裁切范围撑大
+        bbox = robust_bbox(content_mask(im))
         if bbox:
             im = im.crop(bbox)
         cards.append(to_square(im))
