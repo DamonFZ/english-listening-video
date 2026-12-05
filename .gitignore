@@ -49,6 +49,7 @@ recordings/
 
 # ===== 原始素材（大型 PDF / 扫描件，严禁提交）=====
 raw_materials/
+*.pdf
 *.mp4
 *.webm
 *.wav

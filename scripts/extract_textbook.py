@@ -36,12 +36,17 @@ except ImportError:
 
 
 # ---------------- 识别规则（可复用于三下～六下） ----------------
-# 关键板块标签（用直引号 ’ 与弯引号 ' 都兼容）
+# 关键板块标签（用直引号 ’ 与弯引号 ' 都兼容；覆盖新版与老版 PEP）
 SECTION_LABELS = [
     "Let's talk", "Let’s talk",
     "Let's learn", "Let’s learn",
     "Start to read",
     "Self-check",
+    "Let's spell", "Let’s spell",
+    "Read and write",
+    "Story time",
+    "Let's check", "Let’s check",
+    "Let's do", "Let’s do",
 ]
 # 水印 / 页眉页脚噪点（命中任一片段即丢弃整行）
 WATERMARK_PATTERNS = [
@@ -50,8 +55,11 @@ WATERMARK_PATTERNS = [
     "YINGYU", "YIWU JIAOYU JIAOKESHU",
     "绿色印刷产品",
 ]
-# 附录标识：用运行标题 "Appendix 3 / 5"（跨页每页都有），而非仅首页大标题
+# 附录标识：兼容新版（有 "Appendix 3/5" 编号）与老版（无编号，直接是
+# "Words in each unit" / "Useful expressions" 大标题或运行标题）。
 APPENDIX_RE = re.compile(r"appendix\s*([35])\b", re.I)
+WORDS_IN_UNIT_RE = re.compile(r"words\s+in\s+each\s+unit", re.I)
+USEFUL_EXPR_RE = re.compile(r"useful\s+expressions", re.I)
 # 封面/版权/目录/人物介绍 标识
 CONTENTS_MARK = "contents"
 COPYRIGHT_MARK = "义务教育教科书"
@@ -122,12 +130,17 @@ def _classify_page(page, page_index: int) -> tuple[bool, list[str]]:
     low = text.lower()
     hits: list[str] = []
 
-    # 附录 3 / 5：跨页，每页都有运行标题 "Appendix 3" / "Appendix 5"
+    # 附录词汇表 / 常用表达法：兼容新版（Appendix 3/5 编号）与老版（无编号，
+    # 直接匹配 "Words in each unit" / "Useful expressions" 文本）。
     for m in APPENDIX_RE.finditer(low):
         if m.group(1) == "3":
             hits.append("Appendix 3 · Words in each unit")
         elif m.group(1) == "5":
             hits.append("Appendix 5 · Useful expressions")
+    if WORDS_IN_UNIT_RE.search(low):
+        hits.append("Words in each unit")
+    if USEFUL_EXPR_RE.search(low):
+        hits.append("Useful expressions")
 
     # 封面 / 版权 / 目录 / 人物介绍（收紧：避免把对话里的人名、后记误判）
     is_front = False
@@ -170,9 +183,21 @@ def extract(pdf_path: Path, out_path: Path) -> int:
     lines.append("")
 
     kept = 0
+    glossary_started = False
+    mid = doc.page_count // 2  # 附录总在书的后半段
     for i in range(doc.page_count):
         page = doc[i]
         want, hits = _classify_page(page, i)
+        # 附录延续页兜底：后半段首次命中真实词汇/表达法标记后，后续页强制
+        # 抽取至书末，避免漏掉只有 "Appendix N" 页眉而无正文关键词的延续页。
+        joined = " ".join(hits).lower()
+        if not glossary_started and i >= mid and (
+            "words in each unit" in joined or "useful expressions" in joined
+        ):
+            glossary_started = True
+        if glossary_started and not want:
+            want = True
+            hits = ["Appendix (continued)"]
         if not want:
             continue
         kept += 1
