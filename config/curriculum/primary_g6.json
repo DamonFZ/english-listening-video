@@ -57,17 +57,6 @@
       ]
     },
     {
-      "id": "u5_jobs",
-      "title": "What does he do?",
-      "topic": "职业",
-      "vocabulary": ["factory worker", "postman", "businessman", "police officer", "fisherman", "scientist", "pilot", "coach", "teacher", "doctor"],
-      "sentences": [
-        "What does he do?",
-        "He is a police officer.",
-        "Where does she work?"
-      ]
-    },
-    {
       "id": "u6_feelings",
       "title": "How do you feel?",
       "topic": "情绪与健康",
@@ -83,7 +72,7 @@
     "bookstore", "cinema", "hospital", "post office", "next to",
     "by bus", "by bike", "by subway", "on foot", "usually",
     "tomorrow", "next week", "hobby", "reading stories",
-    "police officer", "doctor", "teacher", "happy", "sad", "worried"
+    "doctor", "teacher", "happy", "sad", "worried"
   ],
   "core_sentences": [
     "How can I get to ...? It's next to ...",
@@ -106,11 +95,6 @@
       "dimension": "action",
       "label": "动作计划",
       "example_question": "Which picture shows a boy seeing a film?"
-    },
-    {
-      "dimension": "job",
-      "label": "职业",
-      "example_question": "Which picture shows a police officer?"
     },
     {
       "dimension": "emotion",

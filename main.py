@@ -235,14 +235,9 @@ def run_pipeline(
     try:
         tts = VolcTTS()
         if is_pure:
-            # 纯听力单遍朗读；语速优先级：CLI --speed > 学段配置 tts.speed_ratio > 兜底 0.85
+            # 纯听力默认语速 0.85（实测该稿件 ≈10.2s），单遍朗读
+            speed_ratio = speed if speed is not None else 0.85
             rt = read_times if read_times is not None else 1
-            if speed is not None:
-                speed_ratio = speed
-            elif settings.curriculum_path(target_level).exists():
-                speed_ratio = settings.load_curriculum(target_level).get("tts", {}).get("speed_ratio", 0.85)
-            else:
-                speed_ratio = 0.85
             params = TTSParams(
                 voice_type=settings.volc_tts.voice_type,
                 speed_ratio=max(0.5, min(2.0, speed_ratio)),
