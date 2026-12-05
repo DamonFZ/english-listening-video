@@ -161,7 +161,7 @@
 
 #### 4. 可出图 A/B 对比听力选题池
 
-- [ ] 宠物辨认：图A 小狗 dog vs 图B 小猫 cat（`Do you have a pet? No, I don't. Yes, I do. I have a cat.`）
+- [x] 宠物辨认：图A 小狗 dog vs 图B 小猫 cat（`Do you have a dog? No, I don't. I have a cat. The cat is small. It is cute. I like cats.` → 正确答案 B）（2026-12-05 · pep_g3_u3_cat.png）
 - [ ] 野生动物：图A 狐狸 fox vs 图B 小熊猫 red panda（`What's that? It's a red panda.`）
 - [ ] 大型动物：图A 大象 elephant vs 图B 长颈鹿 giraffe（`The elephant is big.` / `The giraffe is tall.`）
 - [ ] 宠物种类：图A 鱼 fish vs 图B 兔子 rabbit（`I like fish.` / `I like rabbits.`）
