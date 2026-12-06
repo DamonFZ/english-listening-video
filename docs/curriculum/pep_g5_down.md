@@ -177,7 +177,7 @@
 
 - [ ] 日期对比：图A 5月1日 May 1st vs 图B 5月5日 May 5th（`When is the art show? It's on May 1st.`）
 - [ ] 日期对比：图A 4月4日 April 4th vs 图B 4月12日 April 12th（`My birthday is on April 4th.`）
-- [ ] 序数词：图A 第一 first vs 图B 第三 third（`It's on the third floor.`）
+- [x] 序数词：图A 第一 first vs 图B 第三 third（`It's on the third floor.`）（2026-12-06 · input/pep_g5_d_u4_floor.png）
 - [ ] 展览：图A 艺术展 art show vs 图B 读书节 reading festival（`The art show is on May 1st.`）
 - [ ] 小猫成长：图A 开眼 open vs 图B 行走 walk（`The kitten can walk on its 20th day.`）
 
