@@ -70,7 +70,7 @@
 
 - [ ] 作息对比：图A 吃早饭 eat breakfast vs 图B 吃晚饭 eat dinner（`When do you eat breakfast? At 7.`）
 - [ ] 活动对比：图A 做早操 do morning exercises vs 图B 做运动 play sports（`I do morning exercises at 6.`）
-- [ ] 周末活动：图A 打扫房间 clean room vs 图B 去购物 go shopping（`I often go shopping on the weekend.`）
+- [x] 周末活动：图A 打扫房间 clean room vs 图B 去购物 go shopping（`I often go shopping on the weekend.`）（2026-12-06 · input/pep_g5_d_u1_shopping.png）
 - [ ] 周末活动：图A 散步 go for a walk vs 图B 上舞蹈课 dancing class（`I take a dancing class on Saturdays.`）
 - [ ] 频率对比：图A 总是 always vs 图B 通常 usually（`I usually get up at 7.`）
 
