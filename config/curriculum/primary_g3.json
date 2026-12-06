@@ -3,16 +3,98 @@
   "name": "小学三年级",
   "stage": "primary",
   "grade": 3,
-  "description": "小学三年级英语听力，主打“看图二选一”题型。知识点以 docs/curriculum/pep_g3_up_2024.md 为准；本配置仅提供 TTS 音色与语速等渲染参数。",
+  "description": "小学三年级英语听力，主打“看图二选一”题型。词汇与人教版 PEP 三年级上下册单元主题对应。",
   "tts": {
     "voice_type": "en_female_female_tutor_ms-jenny_uranus_bigtts",
     "speed_ratio": 0.9,
-    "pause_ms": 600,
-    "read_times": 2,
-    "note": "V3 seed-tts-2.0 兼容音色；小学阶段语速略慢、停顿略长，便于跟读与理解。与 primary_g4 共用同一小学英语朗读音色。"
+    "pause_ms": 400,
+    "read_times": 1,
+    "note": "沿用现有 V3 seed-tts-2.0 兼容音色；三年级语速略慢，单遍朗读。"
   },
-  "units": [],
-  "core_vocabulary": [],
-  "core_sentences": [],
-  "contrast_dimensions": []
+  "units": [
+    {
+      "id": "3a_u1_hello",
+      "title": "Hello!",
+      "topic": "文具与打招呼",
+      "vocabulary": ["ruler", "pencil", "eraser", "crayon", "bag", "pen", "pencil box", "book"],
+      "sentences": ["Hello!", "I have a ruler.", "Show me your pencil."]
+    },
+    {
+      "id": "3a_u2_colours",
+      "title": "Colours",
+      "topic": "颜色",
+      "vocabulary": ["red", "yellow", "green", "blue", "black", "brown", "white", "orange"],
+      "sentences": ["I see red.", "Colour it brown.", "Nice to meet you."]
+    },
+    {
+      "id": "3a_u3_me",
+      "title": "Look at me!",
+      "topic": "身体部位",
+      "vocabulary": ["face", "ear", "eye", "nose", "mouth", "arm", "hand", "head", "body", "leg", "foot"],
+      "sentences": ["Look at me!", "This is my face.", "Touch your nose."]
+    },
+    {
+      "id": "3a_u4_animals",
+      "title": "We love animals",
+      "topic": "动物",
+      "vocabulary": ["duck", "pig", "cat", "bear", "dog", "elephant", "monkey", "bird", "tiger", "panda", "zoo"],
+      "sentences": ["What's this?", "It's a duck.", "I like the panda."]
+    },
+    {
+      "id": "3a_u5_food",
+      "title": "Let's eat!",
+      "topic": "食物与饮品",
+      "vocabulary": ["bread", "juice", "egg", "milk", "water", "cake", "fish", "rice"],
+      "sentences": ["I'd like some juice, please.", "Have some bread.", "Can I have some water?"]
+    },
+    {
+      "id": "3a_u6_birthday",
+      "title": "Happy birthday!",
+      "topic": "数字与生日",
+      "vocabulary": ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "brother", "plate"],
+      "sentences": ["Happy birthday!", "How many plates?", "I'm six years old."]
+    },
+    {
+      "id": "3b_u1_welcome",
+      "title": "Welcome back to school!",
+      "topic": "国家、师生与朋友",
+      "vocabulary": ["UK", "Canada", "USA", "China", "she", "student", "pupil", "he", "teacher", "boy", "girl", "new", "friend"],
+      "sentences": ["Welcome back!", "I'm from China.", "This is my friend."]
+    },
+    {
+      "id": "3b_u2_family",
+      "title": "My family",
+      "topic": "家庭成员",
+      "vocabulary": ["father", "dad", "mother", "mum", "man", "woman", "grandmother", "grandma", "grandfather", "grandpa", "sister", "brother", "family"],
+      "sentences": ["Who's that man?", "He's my father.", "This is my family."]
+    },
+    {
+      "id": "3b_u3_zoo",
+      "title": "At the zoo",
+      "topic": "动物外形特征",
+      "vocabulary": ["thin", "fat", "tall", "short", "long", "small", "big", "giraffe", "children", "tail"],
+      "sentences": ["Look at that giraffe.", "It's so tall.", "It has a long nose."]
+    },
+    {
+      "id": "3b_u4_position",
+      "title": "Where is my car?",
+      "topic": "位置与物品",
+      "vocabulary": ["on", "in", "under", "chair", "desk", "cap", "ball", "car", "boat", "map", "toy", "box"],
+      "sentences": ["Where is my car?", "It's under the chair.", "Is it in the box?"]
+    },
+    {
+      "id": "3b_u5_fruit",
+      "title": "Do you like pears?",
+      "topic": "水果与喜好",
+      "vocabulary": ["pear", "apple", "orange", "banana", "watermelon", "strawberry", "grape", "buy", "fruit"],
+      "sentences": ["Do you like pears?", "Yes, I do.", "I don't like bananas."]
+    },
+    {
+      "id": "3b_u6_numbers",
+      "title": "How many?",
+      "topic": "十一至二十的数字",
+      "vocabulary": ["eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "kite", "beautiful"],
+      "sentences": ["How many kites do you see?", "I see twelve.", "The kites are beautiful."]
+    }
+  ]
 }

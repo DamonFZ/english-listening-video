@@ -1,0 +1,100 @@
+{
+  "level": "primary_g5",
+  "name": "小学五年级",
+  "stage": "primary",
+  "grade": 5,
+  "description": "小学五年级英语听力，主打“看图二选一”题型。语速按五年级理解节奏设置。",
+  "tts": {
+    "voice_type": "en_female_female_tutor_ms-jenny_uranus_bigtts",
+    "speed_ratio": 0.95,
+    "pause_ms": 400,
+    "read_times": 1,
+    "note": "沿用六年级的 V3 seed-tts-2.0 兼容音色，五年级语速略慢。"
+  },
+  "units": [
+    {
+      "id": "5a_u1_people",
+      "title": "What's he like?",
+      "topic": "人物外貌与性格",
+      "vocabulary": ["old", "young", "funny", "kind", "polite", "hard-working", "helpful", "clever", "shy", "strict"],
+      "sentences": ["What's he like?", "He is polite.", "Is she strict?"]
+    },
+    {
+      "id": "5a_u2_week",
+      "title": "My week",
+      "topic": "一周课程与活动",
+      "vocabulary": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "weekend", "wash my clothes", "watch TV", "do homework", "read books", "play football"],
+      "sentences": ["What do you have on Thursdays?", "I have English and music.", "What do you often do on the weekend?"]
+    },
+    {
+      "id": "5a_u3_food",
+      "title": "What would you like?",
+      "topic": "食物与饮品",
+      "vocabulary": ["sandwich", "salad", "hamburger", "ice cream", "tea", "fresh", "healthy", "delicious", "hot", "sweet"],
+      "sentences": ["What would you like to eat?", "I'd like a sandwich.", "What's your favourite food?"]
+    },
+    {
+      "id": "5a_u4_abilities",
+      "title": "What can you do?",
+      "topic": "才艺与能力",
+      "vocabulary": ["sing English songs", "play the pipa", "do kung fu", "dance", "draw cartoons", "swim", "cook", "play basketball", "play ping-pong"],
+      "sentences": ["What can you do for the party?", "I can sing English songs.", "Can you swim?"]
+    },
+    {
+      "id": "5a_u5_room",
+      "title": "There is a big bed",
+      "topic": "房间与物品位置",
+      "vocabulary": ["clock", "plant", "bottle", "water bottle", "bike", "photo", "front", "between", "above", "beside", "behind"],
+      "sentences": ["There is a big bed.", "There are so many pictures.", "The ball is beside the bed."]
+    },
+    {
+      "id": "5a_u6_nature",
+      "title": "In a nature park",
+      "topic": "自然公园",
+      "vocabulary": ["forest", "river", "lake", "mountain", "hill", "tree", "bridge", "building", "village", "house", "boating"],
+      "sentences": ["Is there a river in the forest?", "Yes, there is.", "Are there any tall buildings?"]
+    },
+    {
+      "id": "5b_u1_day",
+      "title": "My day",
+      "topic": "日常作息",
+      "vocabulary": ["do morning exercises", "eat breakfast", "have class", "play sports", "eat dinner", "clean my room", "go for a walk", "go shopping", "take a dancing class"],
+      "sentences": ["When do you finish class?", "I finish class at 1 o'clock.", "What do you do on the weekend?"]
+    },
+    {
+      "id": "5b_u2_seasons",
+      "title": "My favourite season",
+      "topic": "季节与活动",
+      "vocabulary": ["spring", "summer", "autumn", "winter", "season", "picnic", "go on a picnic", "pick apples", "make a snowman", "go swimming", "because", "vacation"],
+      "sentences": ["Which season do you like best?", "I like spring best.", "Why do you like summer?"]
+    },
+    {
+      "id": "5b_u3_calendar",
+      "title": "My school calendar",
+      "topic": "月份与节日活动",
+      "vocabulary": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "Easter party", "sports meet", "school trip", "singing contest"],
+      "sentences": ["When is the party?", "It's in April.", "When is Tree Planting Day?"]
+    },
+    {
+      "id": "5b_u4_dates",
+      "title": "When is the art show?",
+      "topic": "日期与序数词",
+      "vocabulary": ["first", "second", "third", "fourth", "fifth", "twelfth", "twentieth", "twenty-first", "twenty-third", "thirtieth", "special", "fool", "April Fool's Day", "kitten", "diary"],
+      "sentences": ["When is the art show?", "It's on May the first.", "April Fool's Day is on April 1st."]
+    },
+    {
+      "id": "5b_u5_possessives",
+      "title": "Whose dog is it?",
+      "topic": "名词性物主代词与所属",
+      "vocabulary": ["mine", "yours", "his", "hers", "theirs", "ours", "climbing", "eating", "drinking", "playing", "jumping", "sleeping"],
+      "sentences": ["Whose dog is it?", "It's ours.", "Is he drinking water?"]
+    },
+    {
+      "id": "5b_u6_rules",
+      "title": "Work quietly!",
+      "topic": "正在进行的动作与公共规则",
+      "vocabulary": ["doing morning exercises", "having class", "eating lunch", "reading a book", "listening to music", "keep to the right", "keep your desk clean", "talk quietly", "take turns"],
+      "sentences": ["What are they doing?", "They are eating lunch.", "Talk quietly, please."]
+    }
+  ]
+}

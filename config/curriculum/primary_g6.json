@@ -1,0 +1,105 @@
+{
+  "level": "primary_g6",
+  "name": "小学六年级",
+  "stage": "primary",
+  "grade": 6,
+  "description": "小学六年级英语听力，主打“看图二选一”题型。语速按六年级理解节奏调整为正常语速。",
+  "tts": {
+    "voice_type": "en_female_female_tutor_ms-jenny_uranus_bigtts",
+    "speed_ratio": 1.0,
+    "pause_ms": 400,
+    "read_times": 1,
+    "note": "V3 seed-tts-2.0 兼容音色；六年级采用正常语速（1.0），停顿略短。"
+  },
+  "units": [
+    {
+      "id": "u1_directions",
+      "title": "How can I get there?",
+      "topic": "问路与场所",
+      "vocabulary": ["science museum", "post office", "bookstore", "cinema", "hospital", "crossing", "turn left", "turn right", "go straight"],
+      "sentences": [
+        "Where is the bookstore?",
+        "It's next to the cinema.",
+        "How can I get to the museum?"
+      ]
+    },
+    {
+      "id": "u2_transport",
+      "title": "Ways to go to school",
+      "topic": "出行方式",
+      "vocabulary": ["on foot", "by bus", "by plane", "by taxi", "by ship", "by subway", "by train", "slow down", "stop", "wait", "traffic lights", "helmet"],
+      "sentences": [
+        "How do you come to school?",
+        "I usually come by bike.",
+        "Don't go at the red light."
+      ]
+    },
+    {
+      "id": "u3_plans",
+      "title": "My weekend plan",
+      "topic": "周末计划",
+      "vocabulary": ["visit", "film", "trip", "supermarket", "tonight", "tomorrow", "next week", "dictionary", "comic book", "postcard"],
+      "sentences": [
+        "What are you going to do tomorrow?",
+        "I'm going to see a film.",
+        "Have a good time!"
+      ]
+    },
+    {
+      "id": "u4_hobbies",
+      "title": "I have a pen pal",
+      "topic": "爱好与笔友",
+      "vocabulary": ["pen pal", "hobby", "cooking", "singing", "reading stories", "playing football", "doing kung fu", "doing word puzzles", "hiking"],
+      "sentences": [
+        "What are your hobbies?",
+        "I like reading stories.",
+        "Does he live in Beijing?"
+      ]
+    },
+    {
+      "id": "u6_feelings",
+      "title": "How do you feel?",
+      "topic": "情绪与健康",
+      "vocabulary": ["angry", "afraid", "sad", "worried", "happy", "tired", "see a doctor", "take a deep breath", "count to ten", "wear warm clothes"],
+      "sentences": [
+        "How do you feel?",
+        "I am happy.",
+        "You should see a doctor."
+      ]
+    }
+  ],
+  "core_vocabulary": [
+    "bookstore", "cinema", "hospital", "post office", "next to",
+    "by bus", "by bike", "by subway", "on foot", "usually",
+    "tomorrow", "next week", "hobby", "reading stories",
+    "doctor", "teacher", "happy", "sad", "worried"
+  ],
+  "core_sentences": [
+    "How can I get to ...? It's next to ...",
+    "How do you come to school? I usually come by ...",
+    "What are you going to do ...? I'm going to ...",
+    "What does he do? He is a ..."
+  ],
+  "contrast_dimensions": [
+    {
+      "dimension": "place",
+      "label": "场所位置",
+      "example_question": "Which picture shows the bookstore next to the cinema?"
+    },
+    {
+      "dimension": "transport",
+      "label": "出行方式",
+      "example_question": "Which picture shows a girl going to school by bike?"
+    },
+    {
+      "dimension": "action",
+      "label": "动作计划",
+      "example_question": "Which picture shows a boy seeing a film?"
+    },
+    {
+      "dimension": "emotion",
+      "label": "情绪",
+      "example_question": "Which picture shows a sad boy?"
+    }
+  ]
+}
