@@ -226,7 +226,7 @@
 - [ ] 方位 in/on：图A 帽子在盒子里 in the box vs 图B 帽子在盒子上 on the box（`It's in the box.`）
 - [ ] 方位 under/on：图A 地图在椅子下 under vs 图B 地图在桌子上 on（`The map is under the chair.`）
 - [ ] 玩具辨认：图A 小船 boat vs 图B 小汽车 car（`This boat is cool.`）
-- [ ] 玩具辨认：图A 球 ball vs 图B 玩偶 doll（`Where is my ball?`）
+- [x] 玩具辨认：图A 球 ball vs 图B 玩偶 doll（`Where is my ball?`）（2026-12-06 · input/pep_g3_d_u5_ball.png）
 - [ ] 位置问答：图A 书在架子上 on the shelf vs 图B 书在盒子里 in the box（`Is it on the shelf? No, it's in the box.`）
 
 ---
