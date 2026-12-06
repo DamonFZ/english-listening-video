@@ -33,7 +33,7 @@ lantern 灯笼；提灯；carnival 狂欢节；嘉年华；costume （某地或�
 
 ### 4. 高中出题难度与语法红线
 - 可用 -ing 作定语/表语、定语从句、现在完成时与被动语态；不得提前使用 Unit 2 的 -ing 作宾补/状语、Unit 3 的省略、Unit 4 的不定式作定语/状语。
-- 28～38 词；以节日活动通知、旅行经历、习俗介绍为主，重点考查时间地点变更与"传统做法 vs 商业新做法"的转折。
+- 32～40 词；以节日活动通知、旅行经历、习俗介绍为主，重点考查时间地点变更与"传统做法 vs 商业新做法"的转折。
 
 ### 5. A/B 对比图听力选题池
 - [ ] 节日活动：图A 人们舞龙、放鞭炮 vs 图B 人们围坐吃烤火鸡；*The speaker describes a Chinese New Year celebration with dragon dances and fireworks, not a Thanksgiving dinner*，选A。
@@ -62,7 +62,7 @@ moral 道德的；道义上的；品行；道德；寓意；virtue 高尚的道�
 
 ### 4. 高中出题难度与语法红线
 - 可用 -ing 作宾补/状语、宾语从句、情态动词与过去时；不得提前使用 Unit 3 的省略结构、Unit 4 的不定式作定语/状语、Unit 5 的过去将来时。
-- 28～38 词；以助人、诚信、职场选择与急救场景为主，设置"表面吃亏、实际帮助他人；原计划离开却留下"的转折。
+- 32～40 词；以助人、诚信、职场选择与急救场景为主，设置"表面吃亏、实际帮助他人；原计划离开却留下"的转折。
 
 ### 5. A/B 对比图听力选题池
 - [ ] 道德选择：图A 女孩把捡到的钱包交给警察 vs 图B 女孩把钱包放进自己书包；*Though she needed money, she chose to hand the wallet to the police instead of keeping it*，选A。
@@ -91,7 +91,7 @@ diverse 不同的；多种多样的；diversity 差异（性）；不同（点�
 
 ### 4. 高中出题难度与语法红线
 - 可用省略、定语从句、现在完成时与被动语态；不得提前使用 Unit 4 的不定式作定语/状语、Unit 5 的情态动词语用总结与过去将来时。
-- 28～38 词；以城市导览、美食与移民故事为主，重点考查"区域归属、最早定居者、计划路线改变、举例所支撑的观点"。
+- 32～40 词；以城市导览、美食与移民故事为主，重点考查"区域归属、最早定居者、计划路线改变、举例所支撑的观点"。
 
 ### 5. A/B 对比图听力选题池
 - [ ] 族裔街区：图A 唐人街牌坊、粤语招牌与天后古庙 vs 图B 墨西哥街区的玉米饼店与壁画；*We spent the afternoon in Chinatown, where we visited a Cantonese temple, not the Mexican district*，选A。
@@ -120,7 +120,7 @@ astronaut 宇航员；太空人；procedure 程序；步骤；手续；mental �
 
 ### 4. 高中出题难度与语法红线
 - 可用不定式作定语/状语、-ing 形式、定语从句与被动语态；不得提前使用 Unit 5 的情态动词系统总结和过去将来时。
-- 28～38 词；以发射报道、空间站生活、探索意义辩论为主，设置"发射时间推迟、任务目的改变、设备故障被排除"等干扰。
+- 32～40 词；以发射报道、空间站生活、探索意义辩论为主，设置"发射时间推迟、任务目的改变、设备故障被排除"等干扰。
 
 ### 5. A/B 对比图听力选题池
 - [ ] 航天器：图A 载人宇宙飞船与宇航员 vs 图B 月球车；*The spacecraft carried three astronauts into orbit, while the Jade Rabbit was designed to explore the moon's surface*，问"载人航天器"选A。
@@ -149,7 +149,7 @@ basis 基础；根据；基点；on the basis of 在某事的基础上；根据�
 
 ### 4. 高中出题难度与语法红线
 - 可综合使用本单元及以前所学情态动词、过去将来时、宾语从句、-ing 与不定式；不引入选修阶段的虚拟语气倒装等新难点。
-- 28～38 词；以餐馆/裁缝店对话、故事片段、借钱与求职为主，考查"说话者真实态度、账单/金额更正、以貌取人后的反转"。
+- 32～40 词；以餐馆/裁缝店对话、故事片段、借钱与求职为主，考查"说话者真实态度、账单/金额更正、以貌取人后的反转"。
 
 ### 5. A/B 对比图听力选题池
 - [ ] 以貌取人：图A 店员因 Henry 衣着破旧而冷淡 vs 图B 看到百万英镑钞票后热情招待；*At first the clerk treated him rudely, but his manner changed completely when he saw the bank note*，问"店员最初态度"选A。

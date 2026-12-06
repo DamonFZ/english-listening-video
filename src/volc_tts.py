@@ -32,23 +32,86 @@ from __future__ import annotations
 import base64
 import json
 import math
-import shutil
+import re
 import struct
 import tempfile
 import time
 import uuid
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import requests
 
-from config.settings import Settings, VolcTTSConfig, settings
+from config.settings import Settings, VolcTTSConfig, resolve_audio_profile, settings
 
 TTS_URL = "https://openspeech.bytedance.com/api/v3/tts/unidirectional"
 # V3 speech_rate 取值范围：[-50, 100]，100=2.0x，-50=0.5x，0=1.0x
 SPEED_RATE_MIN = -50
 SPEED_RATE_MAX = 100
+
+
+_ABBREVIATION_RE = re.compile(
+    r"(?i)\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|Inc|Ltd|Co"
+    r"|e\.g|i\.e|U\.S|U\.K)\."
+)
+# No. 仅在编号场景（No. 5）是缩写；独立的 No. 是句末否定。
+_NO_NUMBER_RE = re.compile(r"(?i)\bNo\.(?=\s*\d)")
+# a.m./p.m. 后接小写时间修饰语时属于句内缩写；若后接大写新句则保留句号断句。
+_TIME_ABBREVIATION_RE = re.compile(r"\b[aApP]\.m\.(?=\s+[a-z])")
+_INITIAL_RE = re.compile(r"(?<![A-Za-z])(?:[A-Z]\.)(?=\s+[A-Z][a-z])")
+_ELLIPSIS_RE = re.compile(r"\.{3,}")
+_DECIMAL_DOT_RE = re.compile(r"(?<=\d)\.(?=\d)")
+_SENTENCE_END_RE = re.compile(r"[.!?]+[\"'”’)\]]*(?=\s|$)")
+
+
+def split_english_sentences(text: str) -> List[str]:
+    """
+    按英文句末 .?! 安全拆句，保护 Mr. / a.m. / 10.00 / 7.8 / 省略号等。
+
+    返回保留原标点的句子列表；空白会被规范化为单个空格。无法可靠切分时
+    宁可保留为整句，也不把缩写或数字错误切碎。
+    """
+    source = re.sub(r"\s+", " ", (text or "").strip())
+    if not source:
+        return []
+
+    protected: List[str] = []
+
+    def protect(match: re.Match[str]) -> str:
+        value = match.group(0)
+        token = f"@@DOT{len(protected)}@@"
+        protected.append((token, value))
+        return token
+
+    # 先保护省略号、小数、常见缩写与姓名首字母，再寻找真正的句末边界。
+    work = _ELLIPSIS_RE.sub(protect, source)
+    work = _DECIMAL_DOT_RE.sub(protect, work)
+    work = _NO_NUMBER_RE.sub(protect, work)
+    work = _TIME_ABBREVIATION_RE.sub(protect, work)
+    work = _ABBREVIATION_RE.sub(protect, work)
+    work = _INITIAL_RE.sub(protect, work)
+
+    sentences: List[str] = []
+    start = 0
+    for match in _SENTENCE_END_RE.finditer(work):
+        end = match.end()
+        segment = work[start:end].strip()
+        if segment:
+            sentences.append(segment)
+        start = end
+    tail = work[start:].strip()
+    if tail:
+        sentences.append(tail)
+
+    restored: List[str] = []
+    for sentence in sentences:
+        for token, value in protected:
+            sentence = sentence.replace(token, value)
+        sentence = sentence.strip()
+        if sentence:
+            restored.append(sentence)
+    return restored or [source]
 
 
 class VolcTTSError(RuntimeError):
@@ -67,6 +130,26 @@ class TTSParams:
     encoding: str = "mp3"
     sample_rate: int = 24000
     read_times: int = 2
+    sentence_pause_sec: float = 0.0
+    audio_profile_key: str = ""
+
+    @classmethod
+    def from_level(
+        cls,
+        level: str,
+        default_config: VolcTTSConfig,
+        default_read_times: int = 1,
+    ) -> "TTSParams":
+        """从 config/audio_profiles.json 构建学段音频参数。"""
+        profile = resolve_audio_profile(level)
+        return cls(
+            voice_type=profile["voice_type"] or default_config.voice_type,
+            speed_ratio=float(profile["speed_ratio"]),
+            pause_ms=0,
+            read_times=max(1, int(default_read_times)),
+            sentence_pause_sec=float(profile["sentence_pause_sec"]),
+            audio_profile_key=str(profile["key"]),
+        )
 
     @classmethod
     def from_curriculum(
@@ -113,16 +196,33 @@ class VolcTTS:
         if level:
             curriculum = self.cfg.load_curriculum(level)
         if params is None:
-            params = TTSParams.from_curriculum(
-                curriculum, self.config, default_read_times=self.cfg.video.read_times
-            )
+            if level:
+                params = TTSParams.from_level(
+                    level, self.config, default_read_times=self.cfg.video.read_times
+                )
+                legacy_pause = int((curriculum.get("tts") or {}).get("pause_ms", 0))
+                if legacy_pause > 0:
+                    params.pause_ms = legacy_pause
+            else:
+                params = TTSParams.from_curriculum(
+                    curriculum, self.config, default_read_times=self.cfg.video.read_times
+                )
 
         final_text = self._repeat_text(text, params.read_times)
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
 
         audio_bytes = self._request(final_text, params)
-        out.write_bytes(audio_bytes)
+        if out.suffix.lower() == ".wav":
+            # 火山返回 MP3；WAV 试听文件需解码并重编码为真正的 PCM WAV。
+            from src.audio_utils import concat_audio
+
+            with tempfile.TemporaryDirectory(prefix="elv_tts_wav_") as td:
+                raw_mp3 = Path(td) / "raw.mp3"
+                raw_mp3.write_bytes(audio_bytes)
+                concat_audio([raw_mp3], out, sample_rate=params.sample_rate)
+        else:
+            out.write_bytes(audio_bytes)
         return out
 
     # ------------------------------------------------------------------
@@ -136,36 +236,68 @@ class VolcTTS:
         pause_ms: Optional[int] = None,
     ) -> Path:
         """
-        合成完整听力音频：单遍合成后按 read_times 重复，遍间插入 pause_ms 静音。
+        合成完整听力音频：先按学段完成单遍句间停顿，再按 read_times 重复，
+        遍间插入 pause_ms 静音。
 
-        相比在文本层面重复朗读，这种「音频后处理拼接」能保证两遍之间有清晰、
-        可控的停顿，听感更连贯；同时只调用一次 TTS，降低耗时与成本。
+        - sentence_pause_sec == 0：整篇一次送入 TTS，保留自然连读；
+        - sentence_pause_sec > 0：安全拆句后逐句合成，句间插入精确静音；
+        - read_times > 1：把上述单遍音频复制 N 份，遍间插入原有 pause_ms。
         """
         curriculum: Dict[str, Any] = {}
         if level:
             curriculum = self.cfg.load_curriculum(level)
         if params is None:
-            params = TTSParams.from_curriculum(
-                curriculum, self.config, default_read_times=self.cfg.video.read_times
-            )
+            if level:
+                params = TTSParams.from_level(
+                    level, self.config, default_read_times=self.cfg.video.read_times
+                )
+                legacy_pause = int((curriculum.get("tts") or {}).get("pause_ms", 0))
+                if legacy_pause > 0:
+                    params.pause_ms = legacy_pause
+            else:
+                params = TTSParams.from_curriculum(
+                    curriculum, self.config, default_read_times=self.cfg.video.read_times
+                )
         n = max(1, int(read_times if read_times is not None else params.read_times))
         pause = int(pause_ms if pause_ms is not None else params.pause_ms)
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
 
-        # 单遍合成（强制 read_times=1，重复由拼接完成）
-        single_params = replace(params, read_times=1)
+        from src.audio_utils import concat_audio, make_silence
+
+        # 单遍合成（强制 read_times=1，重复由拼接完成）；统一用 WAV 临时片段，
+        # 避免多次 MP3 编解码造成额外延迟/间隙，最终只编码一次。
+        # 服务端附加尾音归零：句间/遍间静音完全由本地精确控制，避免双重停顿。
+        single_params = replace(params, read_times=1, encoding="mp3", pause_ms=0)
         with tempfile.TemporaryDirectory(prefix="elv_tts_") as td:
             td_path = Path(td)
-            clip = td_path / "clip.mp3"
-            self.synthesize(text, clip, level=level, params=single_params)
-            if n == 1:
-                shutil.copyfile(clip, out)
-                return out
-            # 遍间静音 + 拼接：clip, silence, clip, ...
-            from src.audio_utils import concat_audio, make_silence
+            sentences = split_english_sentences(text)
+            sentence_pause_ms = int(round(max(0.0, params.sentence_pause_sec) * 1000))
+            if sentence_pause_ms > 0 and len(sentences) > 1:
+                speech_parts: list[Path] = []
+                for idx, sentence in enumerate(sentences):
+                    sentence_clip = td_path / f"sentence_{idx:03d}.wav"
+                    self.synthesize(sentence, sentence_clip, level=level, params=single_params)
+                    speech_parts.append(sentence_clip)
+                    if idx < len(sentences) - 1:
+                        sentence_silence = td_path / f"sentence_silence_{idx:03d}.wav"
+                        make_silence(
+                            sentence_silence, sentence_pause_ms,
+                            sample_rate=params.sample_rate,
+                        )
+                        speech_parts.append(sentence_silence)
+                clip = td_path / "single_pass.wav"
+                concat_audio(speech_parts, clip, sample_rate=params.sample_rate)
+            else:
+                clip = td_path / "single_pass.wav"
+                self.synthesize(text, clip, level=level, params=single_params)
 
-            silence = td_path / "silence.mp3"
+            if n == 1:
+                concat_audio([clip], out, sample_rate=params.sample_rate)
+                return out
+
+            # 遍间静音 + 拼接：clip, silence, clip, ...
+            silence = td_path / "repeat_silence.wav"
             make_silence(silence, pause, sample_rate=params.sample_rate)
             parts: list[Path] = []
             for i in range(n):

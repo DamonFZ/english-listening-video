@@ -28,8 +28,15 @@
 ## 四、音频与出题规范
 
 1. 不调用外部视觉识图大模型 API，直接接收外部传入的英文听力稿，**严禁回退使用** `"Listen and choose a picture."` 等占位文本。
-2. 使用火山引擎 TTS 按对应学段（默认 `primary_g4`）清晰自然朗读，正文时长控制在 10 秒左右（约 8～12 秒）。
+2. 使用火山引擎 TTS 按对应学段清晰自然朗读；音频参数由 `config/audio_profiles.json` 统一管理。`.env` 的 `DEFAULT_LEVEL=primary_g4` 等旧键继续可用，并自动归入 `primary_g3_4` 阶段。
 3. 默认在每条听力正文前自动拼接开场提示音 `assets/sfx/intro_ding.wav` + `0.5` 秒静音停顿（拼接前必须统一采样率、声道与编码格式，确保不变调、无爆音、结尾不截断）。
+4. **四阶段音频配置**：`config/audio_profiles.json` 是语速、句间停顿、可选音色与目标词数的唯一来源，由 `resolve_audio_profile(level)` 按“阶段键精确匹配 → aliases → 前缀模糊匹配”解析；未识别值安全回退 `primary_g3_4` 并打印警告。
+   - `primary_g3_4`：`speed_ratio=0.85`、`sentence_pause_sec=0.40`、`target_words=18-25`；别名 `primary_g3/g4`、`g3/g4`、`primary_low`。
+   - `primary_g5_6`：`0.93`、`0.25s`、`24-30` 词；别名 `primary_g5/g6`、`g5/g6`、`primary_high`。
+   - `middle`：`1.00`、`0.12s`、`28-34` 词；别名 `junior`、`middle_g7/g8/g9`、`g7/g8/g9`。
+   - `senior`：`1.06`、`0.0s`、`32-40` 词；别名 `high`、`senior_b1/b2/b3`、`senior_xb1～xb4`。
+   - 各阶段 `voice_type` 默认 `""`，表示沿用 `.env` 音色；非空时才覆盖。`sentence_pause_sec=0` 时完整稿一次性送 TTS，不拆句；大于 0 时按安全句末标点逐句合成，并在句间插入精确静音。常见缩写、姓名首字母、省略号与小数点不得误切。
+   - 句间停顿只作用于单遍正文；`read_times>1` 时，遍间停顿仍沿用原教材 `pause_ms`。最终音轨顺序固定为：提示音 → `0.5s` 静音 → 正文（含句间停顿）→ 可选遍间重复。
 
 ## 五、横竖屏配置规范（二选一，不支持 both 模式）
 

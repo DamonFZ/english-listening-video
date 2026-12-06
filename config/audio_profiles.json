@@ -1,0 +1,43 @@
+{
+  "primary_g3_4": {
+    "name": "小学三～四年级",
+    "speed_ratio": 0.85,
+    "sentence_pause_sec": 0.40,
+    "voice_type": "",
+    "target_words": "18-25",
+    "aliases": ["primary_g3", "primary_g4", "g3", "g4", "primary_low"]
+  },
+  "primary_g5_6": {
+    "name": "小学五～六年级",
+    "speed_ratio": 0.93,
+    "sentence_pause_sec": 0.25,
+    "voice_type": "",
+    "target_words": "24-30",
+    "aliases": ["primary_g5", "primary_g6", "g5", "g6", "primary_high"]
+  },
+  "middle": {
+    "name": "初中",
+    "speed_ratio": 1.00,
+    "sentence_pause_sec": 0.12,
+    "voice_type": "",
+    "target_words": "28-34",
+    "aliases": ["junior", "middle_g7", "middle_g8", "middle_g9", "g7", "g8", "g9"]
+  },
+  "senior": {
+    "name": "高中",
+    "speed_ratio": 1.06,
+    "sentence_pause_sec": 0.0,
+    "voice_type": "",
+    "target_words": "32-40",
+    "aliases": [
+      "high",
+      "senior_b1",
+      "senior_b2",
+      "senior_b3",
+      "senior_xb1",
+      "senior_xb2",
+      "senior_xb3",
+      "senior_xb4"
+    ]
+  }
+}
