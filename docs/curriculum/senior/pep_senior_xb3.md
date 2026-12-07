@@ -36,7 +36,7 @@ precise 准确的；精确的；precisely 准确地；精确地；的确如此�
 - 28～38 词；以展览通知、画作介绍、艺术家访谈为主，考查"展馆/时间变更、作者与作品对应、评价转折"。
 
 ### 5. A/B 对比图听力选题池
-- [ ] 画派辨认：图A 莫奈的睡莲与光影（印象派） vs 图B 毕加索几何变形人物（立体派）；*The painting uses broken colour to capture light and movement, typical of Impressionism*，选A。
+- [x] 画派辨认：图A 莫奈的睡莲与光影（印象派） vs 图B 毕加索几何变形人物（立体派）；*The painting uses broken colour to capture light and movement, typical of Impressionism*，选A。（2026-12-07 · input/pep_senior_xb3_u1_impressionism.png）
 - [ ] 艺术形式：图A 中国水墨山水画 vs 图B 青铜雕塑；*The speaker mentions an ink-wash painting rather than a bronze sculpture*，选A。
 - [ ] 展览变更：图A 周六现代艺术展 vs 图B 因布展推迟到周日；*The exhibition was due to open on Saturday, but it has been put off until Sunday*，选B。
 - [ ] 创作目的：图A 画家为委托客户绘制肖像 vs 图B 画家为表达主观情感而创作；*The artist's main purpose was to convey his own feelings, not simply to please a client*，选B。
