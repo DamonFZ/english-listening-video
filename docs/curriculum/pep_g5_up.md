@@ -106,7 +106,7 @@
 - [ ] 星期辨认：图A 星期一 Monday vs 图B 星期五 Friday（`What do you have on Mondays?`）
 - [ ] 周末对比：图A 周末 Saturday vs 图B 周日 Sunday（`I play football on the weekend.`）
 - [ ] 活动对比：图A 看电视 watch TV vs 图B 看书 read books（`Do you often read books? No, I watch TV.`）
-- [ ] 活动对比：图A 做作业 homework vs 图B 踢足球 play football（`I do homework on Saturdays.`）
+- [x] 活动对比：图A 做作业 homework vs 图B 踢足球 play football（`I do homework on Saturdays.`）（2026-12-07 · input/pep_g5_u_u2_homework.png）
 - [ ] 活动对比：图A 洗衣服 wash clothes vs 图B 做运动 play sports（`I often play sports.`）
 
 ---
