@@ -5,6 +5,7 @@
     "sentence_pause_sec": 0.40,
     "voice_type": "",
     "target_words": "18-25",
+    "target_duration_sec": 10,
     "aliases": ["primary_g3", "primary_g4", "g3", "g4", "primary_low"]
   },
   "primary_g5_6": {
@@ -13,6 +14,7 @@
     "sentence_pause_sec": 0.25,
     "voice_type": "",
     "target_words": "24-30",
+    "target_duration_sec": 10,
     "aliases": ["primary_g5", "primary_g6", "g5", "g6", "primary_high"]
   },
   "middle": {
@@ -21,6 +23,7 @@
     "sentence_pause_sec": 0.12,
     "voice_type": "",
     "target_words": "28-34",
+    "target_duration_sec": 10,
     "aliases": ["junior", "middle_g7", "middle_g8", "middle_g9", "g7", "g8", "g9"]
   },
   "senior": {
@@ -29,6 +32,7 @@
     "sentence_pause_sec": 0.0,
     "voice_type": "",
     "target_words": "32-40",
+    "target_duration_sec": 10,
     "aliases": [
       "high",
       "senior_b1",
@@ -39,5 +43,14 @@
       "senior_xb3",
       "senior_xb4"
     ]
+  },
+  "toefl": {
+    "name": "托福 15 秒高速档",
+    "speed_ratio": 1.08,
+    "sentence_pause_sec": 0.0,
+    "voice_type": "",
+    "target_duration_sec": 15,
+    "target_words": "42-55",
+    "aliases": ["toefl_campus", "toefl_lecture", "toefl_vocab", "ibt"]
   }
 }

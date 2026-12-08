@@ -75,7 +75,7 @@ def _get_orientation(name: str, default: str = "landscape") -> str:
 
 
 def load_audio_profiles() -> Dict[str, Dict[str, Any]]:
-    """读取四阶段音频配置；文件缺失或 JSON 非法时明确报错。"""
+    """读取分学段音频配置；文件缺失或 JSON 非法时明确报错。"""
     if not AUDIO_PROFILES_JSON.exists():
         raise FileNotFoundError(f"分学段音频配置不存在：{AUDIO_PROFILES_JSON}")
     with AUDIO_PROFILES_JSON.open("r", encoding="utf-8") as f:

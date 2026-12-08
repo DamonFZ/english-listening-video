@@ -101,7 +101,7 @@ def _check_config() -> List[Check]:
             f"{key}: {cfg['speed_ratio']}x/{cfg['sentence_pause_sec']}s"
             for key, cfg in profiles.items()
         )
-        results.append(("PASS", f"四阶段音频配置加载成功：{summary}"))
+        results.append(("PASS", f"五阶段音频配置加载成功：{summary}"))
     except Exception as exc:  # noqa: BLE001
         results.append(("FAIL", f"音频阶段配置加载失败：{exc}"))
     results.append(("PASS", f"可用教材配置：{', '.join(settings.list_levels()) or '（无）'}"))
@@ -192,6 +192,7 @@ def run_pipeline(
         f" | speed_ratio={audio_profile['speed_ratio']:.2f}"
         f" | sentence_pause_sec={audio_profile['sentence_pause_sec']:.2f}"
         f" | target_words={audio_profile.get('target_words', '')}"
+        f" | target_duration_sec={audio_profile.get('target_duration_sec', '')}"
     )
     print(f"题型     : {target_type}")
     print(f"画幅     : {target_orientation} → {settings.video.width}x{settings.video.height} @ {settings.video.fps}fps")
@@ -260,7 +261,7 @@ def run_pipeline(
             default_read_times=default_rt,
         )
         if not is_pure:
-            # 保留原教材 JSON 的朗读遍数与遍间停顿；语速/句间停顿以四阶段配置为准。
+            # 保留原教材 JSON 的朗读遍数与遍间停顿；语速/句间停顿以音频阶段配置为准。
             curriculum = settings.load_curriculum(target_level)
             legacy_tts = curriculum.get("tts", {}) or {}
             params.read_times = int(legacy_tts.get("read_times", params.read_times))
@@ -356,8 +357,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--input", metavar="PATH", help="输入 A/B 对比图路径，触发端到端生成")
     p.add_argument(
         "--level", metavar="LEVEL",
-        help="学段/音频阶段：primary_g3_4、primary_g5_6、middle、senior，"
-             "兼容 primary_g4、senior_b1 等旧写法或册次键",
+        help="学段/音频阶段：primary_g3_4、primary_g5_6、middle、senior、toefl，"
+             "兼容 primary_g4、senior_b1、toefl_campus、ibt 等旧写法、别名或册次键",
     )
     p.add_argument("--type", dest="question_type", metavar="TYPE",
                    help="题型标识，如 image_ab_choice / pure_listening")
