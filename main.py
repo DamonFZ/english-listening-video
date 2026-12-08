@@ -326,7 +326,19 @@ def run_pipeline(
     mp4_path = out_dir / f"{stem}{orient_suffix}.mp4"
     final_video = mp4_path
     try:
-        transcode_to_mp4(webm_path, mp4_path, fps=settings.video.fps)
+        # TOEFL 音频本身接近 15 秒，截去录制器在音频后多出的静态尾帧；
+        # 下限始终是完整音频 + 0.15 秒，不裁切语音。K12 保持原录制时序。
+        is_toefl = audio_profile.get("key") == "toefl"
+        stop_duration = total_dur + 0.15 if is_toefl else None
+        transcode_to_mp4(
+            webm_path,
+            mp4_path,
+            fps=settings.video.fps,
+            stop_duration=stop_duration,
+            # 某些浏览器录制的 webm 音轨存在起始时间偏移；TOEFL 直接复用
+            # 已拼接提示音的完整 MP3，避免 -t 收尾时截掉正文句尾。
+            audio_source=final_audio if is_toefl else None,
+        )
         print(f"  MP4 已生成   : {mp4_path} ({mp4_path.stat().st_size} bytes)")
     except MediaProcessError as e:
         print(f"  [WARN] MP4 转码失败，回退使用 webm：{e}")

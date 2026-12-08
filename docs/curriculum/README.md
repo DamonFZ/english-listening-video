@@ -56,12 +56,12 @@
 |---|---|---|---:|---:|
 | 校园生活、住宿、交通与日常事务 | [toefl_campus_daily.md](./toefl/toefl_campus_daily.md) | 宿舍、图书馆、求职实习、交通、购物、预约 | 49 | 10 |
 | 自然生态、动植物与生命科学 | [toefl_nature_biology.md](./toefl/toefl_nature_biology.md) | 动物行为、植物特征、生态关系、休眠与栖息地 | 74 | 10 |
-| 地质地貌、天文气象与物理现象 | [toefl_earth_astronomy.md](./toefl/toefl_earth_astronomy.md) | 峡谷火山、沉积地貌、天气、天体与物理现象 | 59 | 10 |
+| 地质地貌、天文气象与物理现象 | [toefl_earth_astronomy.md](./toefl/toefl_earth_astronomy.md) | 峡谷火山、沉积地貌、天气、天体与物理现象 | 59 | 9 |
 | 艺术、音乐、建筑与人文物件 | [toefl_art_architecture.md](./toefl/toefl_art_architecture.md) | 展览、画作、雕塑、建筑、音乐、器物与装饰 | 57 | 10 |
 | 视觉反差与音近 / 形近易混词对 | [toefl_visual_contrasts.md](./toefl/toefl_visual_contrasts.md) | 状态反转、原作复制、落叶常绿、听觉易混词 | 40 | 10 |
 
 **TOEFL 说明**：
-- 五册共 **50 个待做 A/B 选题**，每题均标注五类干扰套路、2～3 个核心词、图 A/B 差异与反转排除逻辑；第五册汇总跨场景词对，因此与前四册存在有意重复。
+- 五册共 **49 个待做 A/B 选题**（累计设计 50 题，已完成 1 题），每题均标注五类干扰套路、2～3 个核心词、图 A/B 差异与反转排除逻辑；第五册汇总跨场景词对，因此与前四册存在有意重复。
 - 词头均已对照原始 `toefl_vocabulary.json` 核验。`crayon`、`status` 等来自原词库“参考词”字段；`metal` 是按任务点名补充的常见易混词。它们均不计入独立词头数，也不得伪装成已收录词头。
 - 清洗脚本：`scripts/process_toefl_vocab.py`；中间候选输出到已忽略的 `output/toefl_cleaned/`。原始词库位于 `textbooks/` 或用户下载目录，**严禁提交 Git**。
 

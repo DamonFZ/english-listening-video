@@ -12,7 +12,7 @@ import mimetypes
 from pathlib import Path
 from typing import Optional
 
-from config.settings import Settings, settings
+from config.settings import Settings, resolve_audio_profile, settings
 from src.question_generator import Question
 
 # 系统 Chrome / Chromium 兜底路径（当 Playwright 捆绑内核不可用时使用）
@@ -79,11 +79,17 @@ class BrowserRecorder:
                     "async (p) => { await window.Stage.loadQuestion(p); }", payload
                 )
 
+                profile = resolve_audio_profile(question.level or self.cfg.default_level)
+                is_toefl = profile.get("key") == "toefl"
                 opts = {
                     "countdown": self.cfg.video.countdown_seconds,
                     "audioSrc": audio_src,
                     "revealDelay": self.cfg.video.reveal_delay_seconds * 1000,
                     "revealHold": self.cfg.video.reveal_hold_seconds * 1000,
+                    # TOEFL 音频本身约 15 秒，首尾仅保留极短画面稳定时间；
+                    # K12 继续使用模板默认的 1.0s / 1.2s，避免改变既有节奏。
+                    "readyHoldMs": 50 if is_toefl else 1000,
+                    "endHoldMs": 50 if is_toefl else 1200,
                     "answer": question.answer,
                     "explain": question.explain,
                 }
