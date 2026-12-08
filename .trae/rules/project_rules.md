@@ -30,13 +30,14 @@
 1. 不调用外部视觉识图大模型 API，直接接收外部传入的英文听力稿，**严禁回退使用** `"Listen and choose a picture."` 等占位文本。
 2. 使用火山引擎 TTS 按对应学段清晰自然朗读；音频参数由 `config/audio_profiles.json` 统一管理。`.env` 的 `DEFAULT_LEVEL=primary_g4` 等旧键继续可用，并自动归入 `primary_g3_4` 阶段。
 3. 默认在每条听力正文前自动拼接开场提示音 `assets/sfx/intro_ding.wav` + `0.5` 秒静音停顿（拼接前必须统一采样率、声道与编码格式，确保不变调、无爆音、结尾不截断）。
-4. **分级时长规范**：K12（小学三～六年级、初中、高中）视频总时长保持 **10 秒左右**，允许按自然语速小幅浮动；TOEFL 视频总时长保持 **15 秒左右**，允许 **13～17 秒**，均包含开场 `intro_ding.wav` + `0.5s` 停顿。实际时长以最终合成音轨和成片为准，不得为凑固定秒数删减必要线索或加快到不自然。
-5. **五阶段音频配置**：`config/audio_profiles.json` 是语速、句间停顿、可选音色、目标词数与目标时长的唯一来源，由 `resolve_audio_profile(level)` 按“阶段键精确匹配 → aliases → 前缀模糊匹配”解析；未识别值安全回退 `primary_g3_4` 并打印警告。
+4. **分级时长规范**：K12（小学三～六年级、初中、高中）视频总时长保持 **10 秒左右**，允许按自然语速小幅浮动；TOEFL / IELTS 视频总时长保持 **15 秒左右**，允许 **13～17 秒**，均包含开场 `intro_ding.wav` + `0.5s` 停顿。实际时长以最终合成音轨和成片为准，不得为凑固定秒数删减必要线索或加快到不自然。
+5. **分学段音频配置**：`config/audio_profiles.json` 是语速、句间停顿、可选音色、目标词数与目标时长的唯一来源，由 `resolve_audio_profile(level)` 按“阶段键精确匹配 → aliases → 前缀模糊匹配”解析；未识别值安全回退 `primary_g3_4` 并打印警告。
    - `primary_g3_4`：`speed_ratio=0.85`、`sentence_pause_sec=0.40`、`target_words=18-25`；别名 `primary_g3/g4`、`g3/g4`、`primary_low`。
    - `primary_g5_6`：`0.93`、`0.25s`、`24-30` 词；别名 `primary_g5/g6`、`g5/g6`、`primary_high`。
    - `middle`：`1.00`、`0.12s`、`28-34` 词；别名 `junior`、`middle_g7/g8/g9`、`g7/g8/g9`。
    - `senior`：`1.06`、`0.0s`、`32-40` 词、`target_duration_sec=10`；别名 `high`、`senior_b1/b2/b3`、`senior_xb1～xb4`。
-   - `toefl`：`1.08`、`0.0s`、`42-55` 词、`target_duration_sec=15`；别名 `toefl_campus/toefl_lecture/toefl_vocab/ibt`，整段一次合成。
+   - `toefl`：`1.08`、`0.0s`、`42-55` 词；别名 `toefl_campus/toefl_lecture/toefl_vocab/ibt`，整段一次合成。
+   - `ielts`：`1.06`、`0.0s`、`40-52` 词、`target_duration_sec=15`；别名 `ielts_p1/p2/p3/p4/ielts_map/uk`，整段一次合成。`voice_type=""` 暂沿用 `.env`；后续可在火山引擎控制台选定标准英音音色 ID 后填入该档，与 TOEFL 音色区分，不得把音色密钥写入 Git。
    - 各阶段 `voice_type` 默认 `""`，表示沿用 `.env` 音色；非空时才覆盖。`sentence_pause_sec=0` 时完整稿一次性送 TTS，不拆句；大于 0 时按安全句末标点逐句合成，并在句间插入精确静音。常见缩写、姓名首字母、省略号与小数点不得误切。
    - 句间停顿只作用于单遍正文；`read_times>1` 时，遍间停顿仍沿用原教材 `pause_ms`。最终音轨顺序固定为：提示音 → `0.5s` 静音 → 正文（含句间停顿）→ 可选遍间重复。
 
@@ -49,3 +50,9 @@
 5. **竖屏排版**：画布纯白，标题在顶部，卡片**上 A 下 B**（等宽、保持原始比例不变形、上下留 `56px` 纯白间距），底部 `220px` 纯白安全留白，**严禁任何底部提示语、字幕、翻译、解析或答案**。
 6. **输出文件命名区分方向**：竖屏产物文件名自动附加方向后缀（如 `pep_g4_u4_cat_portrait.mp4`），避免同目录横/竖屏互相覆盖；音频（`.mp3`）内容一致、不分方向。
 7. **渲染流水线**：`settings.apply_layout(orientation)` 把预设宽高写入 `settings.video`，`browser_recorder` 自动读取；Canvas 尺寸由模板 JS 动态读 `window.innerWidth/innerHeight`，**严禁在 HTML 中硬编码宽高**。
+
+## 六、语料版权与原创红线
+
+1. `docs/curriculum/ielts/` 中的真题/机经语境线索、词频、答案词标记与干扰逻辑仅供教研提炼，**严禁照搬或直接朗读剑桥雅思、机经或原始语料中的完整句子**。
+2. 每条 IELTS 视频听力稿必须围绕选题重新组织，做到 **100% 原创改写**：不得连续复制原句，不得把反引号答案词串当作听力文本，不得在视频中展示真题原文或答案串。
+3. K12 教材词汇与句型范围仍按对应单元规则执行；版权要求不构成对教材超纲限制的放宽。

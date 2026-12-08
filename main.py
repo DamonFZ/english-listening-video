@@ -101,7 +101,7 @@ def _check_config() -> List[Check]:
             f"{key}: {cfg['speed_ratio']}x/{cfg['sentence_pause_sec']}s"
             for key, cfg in profiles.items()
         )
-        results.append(("PASS", f"五阶段音频配置加载成功：{summary}"))
+        results.append(("PASS", f"分学段音频配置加载成功：{summary}"))
     except Exception as exc:  # noqa: BLE001
         results.append(("FAIL", f"音频阶段配置加载失败：{exc}"))
     results.append(("PASS", f"可用教材配置：{', '.join(settings.list_levels()) or '（无）'}"))
@@ -369,8 +369,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--input", metavar="PATH", help="输入 A/B 对比图路径，触发端到端生成")
     p.add_argument(
         "--level", metavar="LEVEL",
-        help="学段/音频阶段：primary_g3_4、primary_g5_6、middle、senior、toefl，"
-             "兼容 primary_g4、senior_b1、toefl_campus、ibt 等旧写法、别名或册次键",
+        help="学段/音频阶段：primary_g3_4、primary_g5_6、middle、senior、toefl、ielts，"
+             "兼容 primary_g4、senior_b1、toefl_campus、ibt、ielts_p2、uk 等旧写法、别名或册次键",
     )
     p.add_argument("--type", dest="question_type", metavar="TYPE",
                    help="题型标识，如 image_ab_choice / pure_listening")
