@@ -227,7 +227,8 @@
           state.imgA = a;
           state.imgB = b;
           render();
-          return true;
+          // 缺图或解码失败必须让 Python 中止录制，不能生成“图片加载中”的空白视频。
+          return Boolean(a && b && a.naturalWidth > 0 && b.naturalWidth > 0);
         });
       },
 
@@ -246,6 +247,12 @@
           : (!state.img || !state.img.complete);
         while (needsImg && tries < 150) {
           await new Promise(r => setTimeout(r, 30)); tries++;
+        }
+        const imagesReady = (orient === "portrait")
+          ? Boolean(state.imgA && state.imgB && state.imgA.naturalWidth > 0 && state.imgB.naturalWidth > 0)
+          : Boolean(state.img && state.img.complete && state.img.naturalWidth > 0);
+        if (!imagesReady) {
+          throw new Error("AB_IMAGE_LOAD_FAILED");
         }
 
         const canvasStream = canvas.captureStream(30);

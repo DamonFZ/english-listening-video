@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Optional
 
 from config.settings import Settings, resolve_audio_profile, settings
-from src.question_generator import Question
+from src.question_generator import Question, _image_to_data_url
 
 # 系统 Chrome / Chromium 兜底路径（当 Playwright 捆绑内核不可用时使用）
 FALLBACK_BROWSERS = [
@@ -75,9 +75,17 @@ class BrowserRecorder:
                 page.goto(template_path.resolve().as_uri())
 
                 payload = question.to_stage_payload(orientation=orientation.lower())
-                page.evaluate(
-                    "async (p) => { await window.Stage.loadQuestion(p); }", payload
+                # 兼容直接构造 Question 的调用方：本地路径/字节统一转 data URL。
+                # 正常 QuestionGenerator 已转换过，这里保持原值，不重复编码。
+                for key in ("image", "imageA", "imageB"):
+                    value = payload.get(key)
+                    if value and not str(value).startswith(("data:", "http://", "https://")):
+                        payload[key] = _image_to_data_url(value)
+                images_ok = page.evaluate(
+                    "async (p) => { return await window.Stage.loadQuestion(p); }", payload
                 )
+                if images_ok is False:
+                    raise RuntimeError("A/B 图片加载或解码失败，已中止录制（不会生成空白视频）")
 
                 profile = resolve_audio_profile(question.level or self.cfg.default_level)
                 is_toefl = profile.get("key") == "toefl"
