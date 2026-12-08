@@ -67,7 +67,7 @@
 
 #### 4. 可出图 A/B 对比听力选题池
 
-- [ ] 性格对比：图A 滑稽 funny vs 图B 文静 shy（`What's she like? She's funny.`）
+- [x] 性格对比：图A 滑稽 funny vs 图B 文静 shy（`What's she like? She's funny.`）（2026-12-06 · input/pep_g5_u_u1_funny.png）
 - [ ] 性格对比：图A 严格 strict vs 图B 和蔼 kind（`My teacher is strict.`）
 - [ ] 外貌对比：图A 年轻 young vs 图B 年长 old（`Is he young? Yes, he is.`）
 - [ ] 性格对比：图A 聪明 clever vs 图B 努力 hard-working（`He's clever and hard-working.`）

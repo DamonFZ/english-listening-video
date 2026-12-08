@@ -250,7 +250,7 @@
 
 #### 4. 可出图 A/B 对比听力选题池
 
-- [ ] 衣物辨认：图A 毛衣 sweater vs 图B 衬衫 shirt（`Whose sweater is this?`）
+- [x] 衣物辨认：图A 毛衣 sweater vs 图B 衬衫 shirt（`Whose sweater is this?`）（2026-12-06 · input/pep_g4_u_u6_sweater.png）
 - [ ] 衣物辨认：图A 外套 coat vs 图B 连衣裙 dress（`I wear a coat in winter.`）
 - [ ] 衣物辨认：图A T恤 T-shirt vs 图B 手套 gloves（`He wears a T-shirt in summer.`）
 - [ ] 季节对比：图A 冬天 winter（雪）vs 图B 夏天 summer（太阳）（`I like winter. It snows.`）

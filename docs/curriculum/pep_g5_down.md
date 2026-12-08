@@ -70,7 +70,7 @@
 
 - [ ] 作息对比：图A 吃早饭 eat breakfast vs 图B 吃晚饭 eat dinner（`When do you eat breakfast? At 7.`）
 - [ ] 活动对比：图A 做早操 do morning exercises vs 图B 做运动 play sports（`I do morning exercises at 6.`）
-- [ ] 周末活动：图A 打扫房间 clean room vs 图B 去购物 go shopping（`I often go shopping on the weekend.`）
+- [x] 周末活动：图A 打扫房间 clean room vs 图B 去购物 go shopping（`I often go shopping on the weekend.`）（2026-12-06 · input/pep_g5_d_u1_shopping.png）
 - [ ] 周末活动：图A 散步 go for a walk vs 图B 上舞蹈课 dancing class（`I take a dancing class on Saturdays.`）
 - [ ] 频率对比：图A 总是 always vs 图B 通常 usually（`I usually get up at 7.`）
 
@@ -177,7 +177,7 @@
 
 - [ ] 日期对比：图A 5月1日 May 1st vs 图B 5月5日 May 5th（`When is the art show? It's on May 1st.`）
 - [ ] 日期对比：图A 4月4日 April 4th vs 图B 4月12日 April 12th（`My birthday is on April 4th.`）
-- [ ] 序数词：图A 第一 first vs 图B 第三 third（`It's on the third floor.`）
+- [x] 序数词：图A 第一 first vs 图B 第三 third（`It's on the third floor.`）（2026-12-06 · input/pep_g5_d_u4_floor.png）
 - [ ] 展览：图A 艺术展 art show vs 图B 读书节 reading festival（`The art show is on May 1st.`）
 - [ ] 小猫成长：图A 开眼 open vs 图B 行走 walk（`The kitten can walk on its 20th day.`）
 
