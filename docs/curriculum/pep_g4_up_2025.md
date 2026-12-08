@@ -173,7 +173,7 @@
 
 #### 4. 可出图 A/B 对比听力选题池
 
-- [ ] 职业辨认：图A 消防员 firefighter vs 图B 警察 police officer（`He's a firefighter.`）
+- [x] 职业辨认：图A 消防员 firefighter vs 图B 警察 police officer（`He's a firefighter.`）（2026-12-08 · input/pep_g4_u4_firefighter.png）
 - [ ] 职业辨认：图A 清洁工 cleaner vs 图B 快递员 delivery worker（`She's a cleaner.`）
 - [ ] 职业辨认：图A 司机 driver vs 图B 厨师 cook（`He's a school bus driver.`）
 - [ ] 正在做的事：图A 铺床 making the bed vs 图B 扫地 sweeping（`Chen Jie is making the bed.`）
