@@ -210,7 +210,7 @@
 
 #### 4. 可出图 A/B 对比听力选题池
 
-- [ ] 物品辨认：图A 时钟 clock vs 图B 植物 plant（`There is a clock in my room.`）
+- [x] 物品辨认：图A 时钟 clock vs 图B 植物 plant（`There is a clock in my room.`）（2026-12-08 · input/pep_g5_u_u5_clock_plant.png）
 - [ ] 物品辨认：图A 自行车 bike vs 图B 水瓶 water bottle（`There is a bike near the door.`）
 - [ ] 方位对比：图A 球在盒子前 in front of vs 图B 球在盒子后 behind（`The ball is in front of the box.`）
 - [ ] 方位对比：图A 书在桌上 above vs 图B 书在桌旁 beside（`The photo is above the bed.`）
