@@ -227,7 +227,8 @@
           state.imgA = a;
           state.imgB = b;
           render();
-          return true;
+          // 缺图或解码失败必须让 Python 中止录制，不能生成“图片加载中”的空白视频。
+          return Boolean(a && b && a.naturalWidth > 0 && b.naturalWidth > 0);
         });
       },
 
@@ -246,6 +247,12 @@
           : (!state.img || !state.img.complete);
         while (needsImg && tries < 150) {
           await new Promise(r => setTimeout(r, 30)); tries++;
+        }
+        const imagesReady = (orient === "portrait")
+          ? Boolean(state.imgA && state.imgB && state.imgA.naturalWidth > 0 && state.imgB.naturalWidth > 0)
+          : Boolean(state.img && state.img.complete && state.img.naturalWidth > 0);
+        if (!imagesReady) {
+          throw new Error("AB_IMAGE_LOAD_FAILED");
         }
 
         const canvasStream = canvas.captureStream(30);
@@ -275,7 +282,7 @@
 
         // 短暂静态帧（让观众看清题目与图），再开始播放
         state.phase = "ready";
-        await sleep(1000);
+        await sleep(Number.isFinite(opts.readyHoldMs) ? opts.readyHoldMs : 1000);
 
         // 播放听力音频（不显示任何原文/答案）
         state.phase = "listening";
@@ -291,9 +298,9 @@
           await sleep(2500);
         }
 
-        // 音频播完后自然收尾，停留约 1.2s 再结束录制
+        // 音频播完后自然收尾；默认停留约 1.2s，TOEFL 由 Python 传入更短时间
         state.phase = "done";
-        await sleep(1200);
+        await sleep(Number.isFinite(opts.endHoldMs) ? opts.endHoldMs : 1200);
 
         recorder.stop();
         const result = await done;

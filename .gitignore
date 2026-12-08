@@ -50,6 +50,8 @@ recordings/
 # ===== 原始素材（大型 PDF / 扫描件，严禁提交）=====
 raw_materials/
 textbooks/
+# 原始雅思多文件语料（约 45MB，仅本地清洗；正式库位于 docs/curriculum/ielts/）
+docs/IELTS/
 *.pdf
 *.mp4
 *.webm

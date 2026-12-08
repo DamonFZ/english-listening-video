@@ -1,0 +1,65 @@
+{
+  "primary_g3_4": {
+    "name": "小学三～四年级",
+    "speed_ratio": 0.85,
+    "sentence_pause_sec": 0.40,
+    "voice_type": "",
+    "target_words": "18-25",
+    "target_duration_sec": 10,
+    "aliases": ["primary_g3", "primary_g4", "g3", "g4", "primary_low"]
+  },
+  "primary_g5_6": {
+    "name": "小学五～六年级",
+    "speed_ratio": 0.93,
+    "sentence_pause_sec": 0.25,
+    "voice_type": "",
+    "target_words": "24-30",
+    "target_duration_sec": 10,
+    "aliases": ["primary_g5", "primary_g6", "g5", "g6", "primary_high"]
+  },
+  "middle": {
+    "name": "初中",
+    "speed_ratio": 1.00,
+    "sentence_pause_sec": 0.12,
+    "voice_type": "",
+    "target_words": "28-34",
+    "target_duration_sec": 10,
+    "aliases": ["junior", "middle_g7", "middle_g8", "middle_g9", "g7", "g8", "g9"]
+  },
+  "senior": {
+    "name": "高中",
+    "speed_ratio": 1.06,
+    "sentence_pause_sec": 0.0,
+    "voice_type": "",
+    "target_words": "32-40",
+    "target_duration_sec": 10,
+    "aliases": [
+      "high",
+      "senior_b1",
+      "senior_b2",
+      "senior_b3",
+      "senior_xb1",
+      "senior_xb2",
+      "senior_xb3",
+      "senior_xb4"
+    ]
+  },
+  "toefl": {
+    "name": "托福 13 秒高速档",
+    "speed_ratio": 1.08,
+    "sentence_pause_sec": 0.0,
+    "voice_type": "",
+    "target_duration_sec": 13,
+    "target_words": "42-55",
+    "aliases": ["toefl_campus", "toefl_lecture", "toefl_vocab", "ibt"]
+  },
+  "ielts": {
+    "name": "雅思 13 秒英音档（voice_type 留空沿用 .env；可配置标准英音音色 ID）",
+    "speed_ratio": 1.06,
+    "sentence_pause_sec": 0.0,
+    "voice_type": "",
+    "target_duration_sec": 13,
+    "target_words": "40-52",
+    "aliases": ["ielts_p1", "ielts_p2", "ielts_p3", "ielts_p4", "ielts_map", "uk"]
+  }
+}

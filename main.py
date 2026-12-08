@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 from typing import List, Literal
 
-from config.settings import ROOT_DIR, settings
+from config.settings import ROOT_DIR, resolve_audio_profile, settings
 
 CheckStatus = Literal["PASS", "WARN", "FAIL"]
 Check = tuple[CheckStatus, str]
@@ -94,7 +94,17 @@ def _check_config() -> List[Check]:
         "火山引擎 TTS 已配置" if settings.volc_tts.is_configured()
         else "火山引擎 TTS 未配置（将使用本地兜底音频）",
     ))
-    results.append(("PASS", f"可用学段：{', '.join(settings.list_levels()) or '（无）'}"))
+    try:
+        from config.settings import load_audio_profiles
+        profiles = load_audio_profiles()
+        summary = "；".join(
+            f"{key}: {cfg['speed_ratio']}x/{cfg['sentence_pause_sec']}s"
+            for key, cfg in profiles.items()
+        )
+        results.append(("PASS", f"分学段音频配置加载成功：{summary}"))
+    except Exception as exc:  # noqa: BLE001
+        results.append(("FAIL", f"音频阶段配置加载失败：{exc}"))
+    results.append(("PASS", f"可用教材配置：{', '.join(settings.list_levels()) or '（无）'}"))
     return results
 
 
@@ -150,6 +160,7 @@ def run_pipeline(
 
     target_level = level or settings.default_level
     target_type = question_type or settings.default_type
+    audio_profile = resolve_audio_profile(target_level)
 
     # 画幅方向：CLI > .env > 默认 landscape
     target_orientation = (orientation or settings.video.orientation or "landscape").lower()
@@ -176,6 +187,13 @@ def run_pipeline(
     print("=" * 64)
     print(f"输入图片 : {img}")
     print(f"学段     : {target_level}")
+    print(
+        f"音频阶段 : {audio_profile['key']}（匹配方式 {audio_profile['matched_by']}）"
+        f" | speed_ratio={audio_profile['speed_ratio']:.2f}"
+        f" | sentence_pause_sec={audio_profile['sentence_pause_sec']:.2f}"
+        f" | target_words={audio_profile.get('target_words', '')}"
+        f" | target_duration_sec={audio_profile.get('target_duration_sec', '')}"
+    )
     print(f"题型     : {target_type}")
     print(f"画幅     : {target_orientation} → {settings.video.width}x{settings.video.height} @ {settings.video.fps}fps")
     print(f"输出目录 : {out_dir}")
@@ -233,31 +251,41 @@ def run_pipeline(
     speech_audio: Path | None = None
 
     try:
+        from src.volc_tts import split_english_sentences
+
         tts = VolcTTS()
-        if is_pure:
-            # 纯听力默认语速 0.85（实测该稿件 ≈10.2s），单遍朗读
-            speed_ratio = speed if speed is not None else 0.85
-            rt = read_times if read_times is not None else 1
-            params = TTSParams(
-                voice_type=settings.volc_tts.voice_type,
-                speed_ratio=max(0.5, min(2.0, speed_ratio)),
-                pause_ms=0, read_times=max(1, rt),
-            )
-        else:
+        default_rt = 1 if is_pure else settings.video.read_times
+        params = TTSParams.from_level(
+            question.level or target_level,
+            settings.volc_tts,
+            default_read_times=default_rt,
+        )
+        if not is_pure:
+            # 保留原教材 JSON 的朗读遍数与遍间停顿；语速/句间停顿以音频阶段配置为准。
             curriculum = settings.load_curriculum(target_level)
-            params = TTSParams.from_curriculum(
-                curriculum, settings.volc_tts, default_read_times=settings.video.read_times
-            )
-            if speed is not None:
-                params.speed_ratio = max(0.5, min(2.0, speed))
-            if read_times is not None:
-                params.read_times = max(1, read_times)
+            legacy_tts = curriculum.get("tts", {}) or {}
+            params.read_times = int(legacy_tts.get("read_times", params.read_times))
+            params.pause_ms = int(legacy_tts.get("pause_ms", params.pause_ms))
+        if speed is not None:
+            params.speed_ratio = max(0.5, min(2.0, speed))
+        if read_times is not None:
+            params.read_times = max(1, read_times)
+
+        sentences = split_english_sentences(question.audio_text)
+        sentence_count = len(sentences)
+        if params.sentence_pause_sec > 0 and sentence_count > 1:
+            split_mode = f"逐句合成，句间静音 {params.sentence_pause_sec:.2f}s"
+        else:
+            split_mode = "整篇一次合成（连贯语流）"
+        print(f"  分句数量 : {sentence_count}（{split_mode}）")
+        print(f"  音频阶段 : {params.audio_profile_key} | speed_ratio={params.speed_ratio:.2f}"
+              f" | sentence_pause_sec={params.sentence_pause_sec:.2f}")
+
         # 启用提示音时先把纯语音写到中间文件，再拼接；否则直接写入最终文件
         speech_audio = (out_dir / f"{stem}_speech.mp3") if intro_on else final_audio
         tts.synthesize_full(question.audio_text, speech_audio, level=question.level, params=params)
         print(f"  火山 TTS 成功 : {speech_audio} ({speech_audio.stat().st_size} bytes)")
-        print(f"  语速设置 : speed_ratio={params.speed_ratio}（学段 {target_level}）")
-        print(f"  朗读遍数 : {params.read_times} 遍")
+        print(f"  朗读遍数 : {params.read_times} 遍（遍间停顿 {params.pause_ms}ms）")
     except VolcTTSError as e:
         print(f"  [WARN] 火山 TTS 失败，使用本地兜底音频：{e}")
         wav_path = out_dir / f"{stem}.wav"
@@ -283,8 +311,8 @@ def run_pipeline(
 
     speech_dur = probe_duration(speech_audio) if speech_audio else 0.0
     total_dur = probe_duration(final_audio)
-    print(f"  语音时长   : {speech_dur:.2f}s")
-    print(f"  总音频时长 : {total_dur:.2f}s（提示音 + 停顿 + 语音）")
+    print(f"  语音时长   : {speech_dur:.2f}s（{sentence_count if 'sentence_count' in locals() else '-'} 句）")
+    print(f"  最终总音频时长 : {total_dur:.2f}s（提示音 + 0.50s 停顿 + 语音及句间停顿）")
 
     # 3) 浏览器无头录制 webm（音画同录；webm 按方向分文件，避免同目录覆盖）
     print("[3/4] 浏览器无头录制（Canvas + WebAudio → webm）...")
@@ -298,7 +326,19 @@ def run_pipeline(
     mp4_path = out_dir / f"{stem}{orient_suffix}.mp4"
     final_video = mp4_path
     try:
-        transcode_to_mp4(webm_path, mp4_path, fps=settings.video.fps)
+        # TOEFL 音频本身接近 15 秒，截去录制器在音频后多出的静态尾帧；
+        # 下限始终是完整音频 + 0.15 秒，不裁切语音。K12 保持原录制时序。
+        is_toefl = audio_profile.get("key") == "toefl"
+        stop_duration = total_dur + 0.15 if is_toefl else None
+        transcode_to_mp4(
+            webm_path,
+            mp4_path,
+            fps=settings.video.fps,
+            stop_duration=stop_duration,
+            # 某些浏览器录制的 webm 音轨存在起始时间偏移；TOEFL 直接复用
+            # 已拼接提示音的完整 MP3，避免 -t 收尾时截掉正文句尾。
+            audio_source=final_audio if is_toefl else None,
+        )
         print(f"  MP4 已生成   : {mp4_path} ({mp4_path.stat().st_size} bytes)")
     except MediaProcessError as e:
         print(f"  [WARN] MP4 转码失败，回退使用 webm：{e}")
@@ -327,7 +367,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="英语听力短视频生成器")
     p.add_argument("--init-check", action="store_true", help="环境与配置自检")
     p.add_argument("--input", metavar="PATH", help="输入 A/B 对比图路径，触发端到端生成")
-    p.add_argument("--level", metavar="LEVEL", help="学段标识，如 primary_g4")
+    p.add_argument(
+        "--level", metavar="LEVEL",
+        help="学段/音频阶段：primary_g3_4、primary_g5_6、middle、senior、toefl、ielts，"
+             "兼容 primary_g4、senior_b1、toefl_campus、ibt、ielts_p2、uk 等旧写法、别名或册次键",
+    )
     p.add_argument("--type", dest="question_type", metavar="TYPE",
                    help="题型标识，如 image_ab_choice / pure_listening")
     p.add_argument("--script", metavar="TEXT",

@@ -46,17 +46,24 @@ def run_ffmpeg(args: Sequence[str], *, timeout: Optional[float] = 300.0) -> None
 
 # ----------------------------------------------------------------------
 def make_silence(out_path: PathLike, duration_ms: int, sample_rate: int = 24000) -> Path:
-    """生成一段静音音频（mp3），用于两遍朗读之间的停顿。"""
+    """生成一段精确时长的单声道静音；按扩展名输出 WAV/PCM 或 MP3。"""
     if duration_ms <= 0:
         raise ValueError("duration_ms 必须 > 0")
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
     seconds = duration_ms / 1000.0
+    is_wav = out.suffix.lower() == ".wav"
+    codec_args = (
+        ["-c:a", "pcm_s16le"]
+        if is_wav
+        else ["-c:a", "libmp3lame", "-q:a", "4"]
+    )
     run_ffmpeg([
         "-f", "lavfi",
         "-i", f"anullsrc=r={sample_rate}:cl=mono",
         "-t", f"{seconds:.3f}",
-        "-c:a", "libmp3lame", "-ar", str(sample_rate), "-ac", "1", "-q:a", "4",
+        *codec_args,
+        "-ar", str(sample_rate), "-ac", "1",
         "-y", str(out),
     ])
     return out
@@ -65,9 +72,10 @@ def make_silence(out_path: PathLike, duration_ms: int, sample_rate: int = 24000)
 def concat_audio(parts: Sequence[PathLike], out_path: PathLike,
                  sample_rate: int = 24000) -> Path:
     """
-    顺序拼接多段音频为一个 mp3 文件。
+    顺序拼接多段音频，按输出扩展名编码为 WAV/PCM 或 MP3。
 
-    使用 concat demuxer + 重编码，避免各段编码参数不一致导致拼接失败。
+    使用 concat demuxer + 重编码，先统一采样率与单声道，避免各段编码
+    参数不一致导致拼接失败或爆音。
     """
     if not parts:
         raise ValueError("parts 不能为空")
@@ -82,11 +90,17 @@ def concat_audio(parts: Sequence[PathLike], out_path: PathLike,
             safe = str(Path(p).resolve()).replace("'", r"'\''")
             tf.write(f"file '{safe}'\n")
 
+    is_wav = out.suffix.lower() == ".wav"
+    codec_args = (
+        ["-c:a", "pcm_s16le"]
+        if is_wav
+        else ["-c:a", "libmp3lame", "-q:a", "4"]
+    )
     try:
         run_ffmpeg([
             "-f", "concat", "-safe", "0",
             "-i", list_path,
-            "-c:a", "libmp3lame", "-ar", str(sample_rate), "-ac", "1", "-q:a", "4",
+            *codec_args, "-ar", str(sample_rate), "-ac", "1",
             "-y", str(out),
         ])
     finally:
@@ -140,7 +154,7 @@ def prepend_intro_sfx(
     cue_boost_db: float = 4.0,
 ) -> Path:
     """
-    在听力语音前拼接 [开场提示音] -> [pause_sec 静音] -> [语音]，输出统一的 mp3。
+    在听力语音前拼接 [开场提示音] -> [pause_sec 静音] -> [语音]，输出 MP3 或 WAV。
 
     关键处理（避免变调/爆音/响度失衡）：
       1. 先把提示音与语音都重采样为 44100Hz / 16-bit / 单声道 WAV，统一采样率与声道；

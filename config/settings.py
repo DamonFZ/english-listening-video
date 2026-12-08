@@ -23,6 +23,7 @@ ROOT_DIR: Path = Path(__file__).resolve().parent.parent
 CONFIG_DIR: Path = ROOT_DIR / "config"
 CURRICULUM_DIR: Path = CONFIG_DIR / "curriculum"
 LAYOUTS_JSON: Path = CONFIG_DIR / "layouts.json"
+AUDIO_PROFILES_JSON: Path = CONFIG_DIR / "audio_profiles.json"
 TEMPLATES_DIR: Path = ROOT_DIR / "templates"
 INPUT_DIR: Path = ROOT_DIR / "input"
 
@@ -71,6 +72,89 @@ def _get_orientation(name: str, default: str = "landscape") -> str:
             f"环境变量 {name} 必须是 {' 或 '.join(SUPPORTED_ORIENTATIONS)} 之一，当前值：{val!r}"
         )
     return v
+
+
+def load_audio_profiles() -> Dict[str, Dict[str, Any]]:
+    """读取分学段音频配置；文件缺失或 JSON 非法时明确报错。"""
+    if not AUDIO_PROFILES_JSON.exists():
+        raise FileNotFoundError(f"分学段音频配置不存在：{AUDIO_PROFILES_JSON}")
+    with AUDIO_PROFILES_JSON.open("r", encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, dict) or not data:
+        raise ValueError(f"分学段音频配置为空或格式错误：{AUDIO_PROFILES_JSON}")
+    return data
+
+
+def resolve_audio_profile(level: str) -> Dict[str, Any]:
+    """
+    解析学段对应的音频参数。
+
+    匹配顺序：阶段键名精确匹配 -> aliases 精确匹配 -> 键名/别名前缀模糊匹配。
+    未识别时安全回退 primary_g3_4，并打印醒目警告。返回 dict 中额外包含
+    key（命中的阶段键）、requested_level 与 matched_by，便于日志核对。
+    """
+    profiles = load_audio_profiles()
+    fallback_key = "primary_g3_4"
+    requested = str(level or "").strip().lower()
+    normalized = requested.replace("-", "_").replace(" ", "_")
+
+    target_key = ""
+    matched_by = ""
+
+    if normalized in profiles:
+        target_key = normalized
+        matched_by = "stage_key"
+    else:
+        for key, cfg in profiles.items():
+            aliases = [str(a).strip().lower() for a in cfg.get("aliases", [])]
+            if normalized in aliases:
+                target_key = key
+                matched_by = "alias"
+                break
+
+    if not target_key and normalized:
+        # 例如 senior_b1_unit2 / middle_g8_u3 / primary_g4_u1。
+        # 长别名优先，避免 g3 等短前缀抢先匹配。
+        prefixes: List[tuple[str, str]] = []
+        for key, cfg in profiles.items():
+            prefixes.append((key.lower(), key))
+            for alias in cfg.get("aliases", []):
+                prefixes.append((str(alias).strip().lower(), key))
+        prefixes.sort(key=lambda item: len(item[0]), reverse=True)
+        for prefix, key in prefixes:
+            if prefix and (normalized.startswith(prefix + "_") or normalized.startswith(prefix + "-")):
+                target_key = key
+                matched_by = "prefix"
+                break
+
+    if not target_key:
+        target_key = fallback_key
+        matched_by = "safe_fallback"
+        print(
+            f"\033[33m[WARN][audio_profiles] 未识别的 level={level!r}，"
+            f"安全回退到 {fallback_key}；可用阶段：{', '.join(profiles)}\033[0m"
+        )
+
+    cfg = dict(profiles[target_key])
+    try:
+        speed = float(cfg.get("speed_ratio", 1.0))
+        pause = float(cfg.get("sentence_pause_sec", 0.0))
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"音频阶段 {target_key} 的语速/停顿配置不是数字") from exc
+    if not (0.5 <= speed <= 2.0):
+        raise ValueError(f"音频阶段 {target_key} 的 speed_ratio 必须在 0.5~2.0，当前 {speed}")
+    if pause < 0 or pause > 5:
+        raise ValueError(f"音频阶段 {target_key} 的 sentence_pause_sec 必须在 0~5 秒，当前 {pause}")
+    voice = cfg.get("voice_type", "")
+    cfg.update({
+        "key": target_key,
+        "requested_level": requested,
+        "matched_by": matched_by,
+        "speed_ratio": speed,
+        "sentence_pause_sec": pause,
+        "voice_type": str(voice or ""),
+    })
+    return cfg
 
 
 def _is_real_value(val: str) -> bool:
@@ -259,12 +343,34 @@ class Settings:
         """
         加载指定学段的教材/考纲配置。
         若 level 为空则使用 DEFAULT_LEVEL。
-        返回解析后的 dict；文件不存在时抛出 FileNotFoundError。
+
+        新音频阶段键（primary_g3_4 / primary_g5_6 / middle / senior）或高中
+        senior_b1 等没有独立 curriculum JSON 时，回退到同学段已有配置；若整个
+        学段都没有教材 JSON（如高中知识点库在 docs/curriculum/senior），返回
+        仅含标识与空单元的通用配置，供纯听力模式使用，不阻断 TTS / 录制。
         """
         target = level or self.default_level
         path = self.curriculum_path(target)
         if not path.exists():
-            raise FileNotFoundError(f"学段配置文件不存在：{path}")
+            candidates = self._curriculum_fallback_candidates(target)
+            for candidate in candidates:
+                fallback_path = self.curriculum_path(candidate)
+                if fallback_path.exists():
+                    path = fallback_path
+                    target = candidate
+                    break
+            else:
+                audio_profile = resolve_audio_profile(target)
+                return {
+                    "level": target,
+                    "name": audio_profile.get("name", target),
+                    "tts": {},
+                    "units": [],
+                    "core_vocabulary": [],
+                    "core_sentences": [],
+                    "contrast_dimensions": [],
+                    "curriculum_fallback": "generic_audio_profile",
+                }
         with path.open("r", encoding="utf-8") as f:
             data = json.load(f)
         # 兜底：保证关键子结构存在，避免下游 KeyError
@@ -275,6 +381,28 @@ class Settings:
         data.setdefault("core_sentences", [])
         data.setdefault("contrast_dimensions", [])
         return data
+
+    @staticmethod
+    def _curriculum_fallback_candidates(level: str) -> List[str]:
+        """为聚合音频阶段/高中册次键给出教材配置回退顺序。"""
+        key = (level or "").strip().lower()
+        if key in {"primary_g3_4", "primary_low", "g3", "g4"}:
+            return ["primary_g4", "primary_g3"]
+        if key in {"primary_g5_6", "primary_high", "g5", "g6"}:
+            return ["primary_g6", "primary_g5"]
+        if key.startswith("primary_g3") or key == "primary_g3":
+            return ["primary_g3", "primary_g4"]
+        if key.startswith("primary_g4") or key == "primary_g4":
+            return ["primary_g4", "primary_g3"]
+        if key.startswith("primary_g5") or key == "primary_g5":
+            return ["primary_g5", "primary_g6"]
+        if key.startswith("primary_g6") or key == "primary_g6":
+            return ["primary_g6", "primary_g5"]
+        if key.startswith("middle") or key.startswith("junior") or key in {"g7", "g8", "g9"}:
+            return ["middle", "junior"]
+        if key.startswith("senior") or key.startswith("high"):
+            return ["senior", "high"]
+        return []
 
     def list_levels(self) -> List[str]:
         """列出当前可用的所有学段标识（基于 curriculum 目录下的 json 文件）。"""

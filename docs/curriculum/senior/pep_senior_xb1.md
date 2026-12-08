@@ -32,7 +32,7 @@ physiology 生理学；生理机能；artemisinin [药]青蒿素；crucial 至�
 
 ### 4. 高中出题难度与语法红线
 - 语篇为高考短对话/人物介绍独白语境，自然使用非限制性定语从句、一般过去时与现在完成时；不得提前使用 Unit 2 的将来进行时、Unit 4 的非谓语综合等未学结构。
-- 整段英文听力稿 **28～38 词**，约 9～12 秒；单句可含从句，但避免生僻词与超长插入语。
+- 整段英文听力稿 **32～40 词**，约 9～12 秒；单句可含从句，但避免生僻词与超长插入语。
 - 强化高考式干扰排除：时间/地点更改、最初计划被推翻、转折词 but / however / actually / instead 设坑；选项信息以"听到但被否定"的形式出现。
 
 ### 5. A/B 对比图听力选题池
@@ -61,7 +61,7 @@ phrase 短语；词组；persuade 劝说；说服；switch 转换；交换；（
 
 ### 4. 高中出题难度与语法红线
 - 可用一般将来时、将来进行时、现在进行时表计划、被动语态与定语从句；不得提前使用 Unit 3 的 -ing 形式作主语/宾语/表语系统用法与 Unit 4 的主语从句。
-- 28～38 词；用 however / actually / instead 制造"过去预测 vs 现在现实"的干扰。
+- 32～40 词；用 however / actually / instead 制造"过去预测 vs 现在现实"的干扰。
 
 ### 5. A/B 对比图听力选题池
 - [ ] 智能家居场景：图A 自动窗帘/灯光与温控面板 vs 图B 手动开关与传统钥匙；听力 *The lights used to be switched by hand, but now they will be controlled automatically as soon as we enter*，排除图A中的"手动"误解后选A的反义指向需按稿设计为B。
@@ -90,7 +90,7 @@ buffet 连续猛击；打来打去；自助餐；cloth （一块）布；织物�
 
 ### 4. 高中出题难度与语法红线
 - 可用 -ing 形式作主语/宾语/表语、定语从句、一般现在时与现在完成时；不得提前使用 Unit 4 的主语从句系统用法。
-- 28～38 词；重点考查位置/路线更正：*We planned to enter from the east gate, but it was closed, so we had to walk to the north gate instead.*
+- 32～40 词；重点考查位置/路线更正：*We planned to enter from the east gate, but it was closed, so we had to walk to the north gate instead.*
 
 ### 5. A/B 对比图听力选题池
 - [ ] 公园类型：图A 萨勒克国家公园（冰川、驯鹿、徒步）vs 图B 迪士尼式主题公园（过山车、卡通城堡）；听力 *It is a wild national park with no roads, rather than a theme park*，选A。
@@ -118,7 +118,7 @@ interaction 交流；相互影响；vary （根据情况）变化；改变；app
 
 ### 4. 高中出题难度与语法红线
 - 可使用主语从句、非限制性定语从句、-ing 形式与被动语态；不提前使用 Unit 5 的主语从句之外新结构（本册语法至此完成）。
-- 28～38 词；考查"言外之意"与文化误解，转折词后常为真实态度。
+- 32～40 词；考查"言外之意"与文化误解，转折词后常为真实态度。
 
 ### 5. A/B 对比图听力选题池
 - [ ] 跨文化问候：图A 两人鞠躬问好 vs 图B 两人握手；对话提到在日本/保加利亚的不同礼仪，*In that country, people bow instead of shaking hands*，选A。
@@ -146,7 +146,7 @@ hybrid 杂交植（动）物；合成物；混合动力车；devote 把……献
 
 ### 4. 高中出题难度与语法红线
 - 综合运用本册非限制性定语从句、将来进行时、-ing 形式与主语从句；仍不得引入选修二才系统学习的表语从句等新语法。
-- 28～38 词；用"先给出旧观点，再用 however + 数据推翻"设置干扰。
+- 32～40 词；用"先给出旧观点，再用 however + 数据推翻"设置干扰。
 
 ### 5. A/B 对比图听力选题池
 - [ ] 种植方式：图A 化肥农药密集的常规农田 vs 图B 有机堆肥与轮作农田；*The speaker prefers organic farming because it avoids chemicals, though the yield is lower*，选B。
