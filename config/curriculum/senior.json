@@ -1,0 +1,33 @@
+{
+  "level": "senior",
+  "name": "高中",
+  "stage": "senior",
+  "description": "人教版高中英语 2019 必修与选择性必修；具体册次、单元词汇、语法红线和 A/B 选题以 docs/curriculum/senior/ 对应文档为准。",
+  "tts": {
+    "voice_type": "en_female_female_tutor_ms-jenny_uranus_bigtts",
+    "speed_ratio": 1.06,
+    "pause_ms": 0,
+    "read_times": 1,
+    "note": "高中紧凑节奏：1.06 倍速，整段合成，遍间停顿 0 秒，单遍朗读；听力稿为 32～38 词，并同时遵守对应单元的教材词法与 28～38 词红线。"
+  },
+  "units": [],
+  "core_vocabulary": [],
+  "core_sentences": [],
+  "contrast_dimensions": [
+    {
+      "dimension": "information_correction",
+      "label": "信息更正",
+      "example_question": "Which picture matches the speaker after the change?"
+    },
+    {
+      "dimension": "place_time",
+      "label": "地点与时间",
+      "example_question": "Which picture shows the correct place or time after the update?"
+    },
+    {
+      "dimension": "purpose_attitude",
+      "label": "目的与评价",
+      "example_question": "Which picture shows the speaker's purpose or final attitude?"
+    }
+  ]
+}

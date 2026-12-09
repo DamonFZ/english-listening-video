@@ -146,6 +146,7 @@
 - [ ] 物品对比：图A 词典 dictionary vs 图B 明信片 postcard（`I'm going to buy a dictionary.`）
 - [ ] 物品对比：图A 连环画册 comic book vs 图B 单词书 word book（`He's going to buy a comic book.`）
 - [ ] 节日计划：图A 中秋节 mooncake vs 图B 超市 supermarket（`We're going to get together and eat mooncakes.`）
+- [x] 双单元融合（六上 U3 + 五下 U2）：图A 冬日旅行堆雪人 make a snowman vs 图B 电影院看电影 see a film（`I am going to take a trip ... I like winter best ...`）（2026-12-07 · input/pep_g6_u_u3_winter_trip.png）
 
 ---
 
