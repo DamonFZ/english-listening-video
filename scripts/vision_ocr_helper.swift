@@ -23,6 +23,9 @@ guard args.count >= 3,
     exit(2)
 }
 let dpi = args.count >= 4 ? (Double(args[3]) ?? 220.0) : 220.0
+// 初中词汇表：按识别框中心是否越过页宽一半分栏，避免长词条跨界导致串行。
+// 默认仍为 legacy（左边缘 < 0.46），保持高中 OCR 行为不变。
+let centerColumns = args.count >= 5 && args[4] == "center-columns"
 let scale = dpi / 72.0
 
 for pno in start...end {
@@ -55,8 +58,10 @@ for pno in start...end {
     let obs = req.results ?? []
     let sorted = obs.sorted { a, b in
         // Vocabulary/contents pages are two-column: classify by left edge.
-        let ac = a.boundingBox.minX < 0.46 ? 0 : 1
-        let bc = b.boundingBox.minX < 0.46 ? 0 : 1
+        let ac = centerColumns ? (a.boundingBox.midX < 0.50 ? 0 : 1)
+                               : (a.boundingBox.minX < 0.46 ? 0 : 1)
+        let bc = centerColumns ? (b.boundingBox.midX < 0.50 ? 0 : 1)
+                               : (b.boundingBox.minX < 0.46 ? 0 : 1)
         if ac != bc { return ac < bc }
         let ay = a.boundingBox.midY, by = b.boundingBox.midY
         if abs(ay - by) > 0.010 { return ay > by }

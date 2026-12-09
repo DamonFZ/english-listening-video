@@ -301,11 +301,13 @@ def _effective_text_len(text: str) -> int:
 class _SeniorTextProvider:
     """原生文本 + 按需 Vision OCR（逐页缓存）。"""
 
-    def __init__(self, doc, pdf_path: Path, out_path: Path, ocr_mode: str, dpi: int):
+    def __init__(self, doc, pdf_path: Path, out_path: Path, ocr_mode: str, dpi: int,
+                 column_mode: str = "legacy"):
         self.doc = doc
         self.pdf_path = pdf_path
         self.ocr_mode = ocr_mode
         self.dpi = dpi
+        self.column_mode = column_mode
         self.cache_dir = out_path.parent / "_ocr" / pdf_path.stem
         self._mem: dict[int, str] = {}
         self.ocr_pages: set[int] = set()
@@ -315,10 +317,33 @@ class _SeniorTextProvider:
     def native(self, i: int) -> str:
         return self.doc[i].get_text("text") or ""
 
+    def native_center_columns(self, i: int) -> str:
+        """初中双栏页：按文本块中心是否越过 page_width/2 分左右栏。"""
+        page = self.doc[i]
+        mid_x = page.rect.width / 2.0
+        columns: dict[int, list[tuple[float, float, str]]] = {0: [], 1: []}
+        for block in page.get_text("blocks") or []:
+            if len(block) < 5:
+                continue
+            x0, y0, x1, _y1, value = block[:5]
+            value = (value or "").strip()
+            if not value:
+                continue
+            col = 0 if (x0 + x1) / 2.0 < mid_x else 1
+            columns[col].append((y0, x0, value))
+        out: list[str] = []
+        for col in (0, 1):
+            for _y, _x, value in sorted(columns[col], key=lambda b: (b[0], b[1])):
+                out.append(value)
+        return "\n".join(out)
+
     def get(self, i: int) -> str:
         if i in self._mem:
             return self._mem[i]
-        text = self.native(i)
+        native = self.native(i)
+        text = (self.native_center_columns(i)
+                if self.column_mode == "center" and _effective_text_len(native) >= 40
+                else native)
         if _effective_text_len(text) < 40 and self.ocr_mode != "off":
             cached = self._read_cache(i)
             if cached is not None:
@@ -396,10 +421,12 @@ class _SeniorTextProvider:
         for gstart, gend in groups:
             print(f"  [OCR] 识别 PDF 第 {gstart + 1}~{gend + 1} 页 ...")
             try:
+                cmd = [str(binary), str(self.pdf_path), str(gstart + 1),
+                       str(gend + 1), str(self.dpi)]
+                if self.column_mode == "center":
+                    cmd.append("center-columns")
                 proc = subprocess.run(
-                    [str(binary), str(self.pdf_path), str(gstart + 1),
-                     str(gend + 1), str(self.dpi)],
-                    capture_output=True, text=True, timeout=900)
+                    cmd, capture_output=True, text=True, timeout=900)
             except Exception as exc:  # noqa: BLE001
                 print(f"  [WARN] OCR 调用失败（p{gstart + 1}~{gend + 1}）：{exc}")
                 self.failed_ocr.extend(range(gstart, gend + 1))
@@ -701,29 +728,350 @@ def extract_senior(pdf_path: Path, out_path: Path, ocr_mode: str = "auto",
     return 0
 
 
+# ======================================================================
+# 初中模式（人教版 2012 审定版 Go for it!）
+# ======================================================================
+# 五册 PDF 可能是纯扫描件，因此复用高中模式的 Vision OCR  provider/cache。
+# 只输出教研需要的前言目录、Grammar Focus / Self Check、Tapescripts、
+# Pronunciation、Grammar 附录和 Words and Expressions in Each Unit。
+# Notes on the Text、Vocabulary Index、Name List 与二维码广告整块跳过。
+
+MIDDLE_AD_RE = re.compile(
+    r"小语预习|扫码关注|免费学习资源|扫码领取|关注公众号|二维码广告|"
+    r"更多学习资源|微信公众号|扫码下载|教材配套资源|免费直接领取", re.I)
+# 附录标题必须位于行首（允许扫描页眉常见的圆点/星号），避免把目录页、
+# 正文中的 “pronunciation” 单词或词汇表词条误判为章节起点。
+_HEAD = r"^\s*[•·.*\s]*"
+MIDDLE_NOTES_RE = re.compile(_HEAD + r"notes\s+on\s+the\s+text\b", re.I | re.M)
+MIDDLE_TAPES_RE = re.compile(_HEAD + r"tapescripts?\b", re.I | re.M)
+MIDDLE_PRON_RE = re.compile(
+    _HEAD + r"pronunciation(?:\s*[•·.*]*\s*$|\s*[•·.*]*\s*/?\s*"
+    r"(?:starter\s+)?unit\s+[1-9])", re.I | re.M)
+MIDDLE_WORDS_RE = re.compile(
+    _HEAD + r"words\s+and\s+expressions\s+in\s+each\s+unit\b", re.I | re.M)
+MIDDLE_VOCAB_INDEX_RE = re.compile(_HEAD + r"vocabulary\s+index\b", re.I | re.M)
+MIDDLE_NAME_LIST_RE = re.compile(_HEAD + r"name\s+list\b", re.I | re.M)
+MIDDLE_GRAMMAR_FOCUS_RE = re.compile(r"grammar\s+focus", re.I)
+MIDDLE_SELF_CHECK_RE = re.compile(r"self\s*-?\s*check", re.I)
+MIDDLE_LANGUAGE_GOALS_RE = re.compile(r"language\s+goals?", re.I)
+MIDDLE_UNIT_RE = re.compile(
+    r"\b(?:starter\s+unit|unit)\s*([1-9]|1[0-4])?\b", re.I)
+MIDDLE_FRONT_PAGES = 12
+MIDDLE_APPENDIX_SEARCH_MIN_PAGE = 20
+MIDDLE_MIN_TEXT = 40
+
+
+def _middle_clean_lines(text: str) -> str:
+    """清理初中页页眉页脚、水印、广告句和纯页码，不改动正文顺序。"""
+    out: list[str] = []
+    for raw in text.splitlines():
+        s = raw.rstrip()
+        stripped = s.strip()
+        if not stripped:
+            continue
+        if MIDDLE_AD_RE.search(stripped):
+            continue
+        if any(pat in stripped for pat in SENIOR_WATERMARK_PATTERNS):
+            continue
+        if FOOTER_PAGE_NO.match(stripped):
+            continue
+        # 跨页重复的附录页眉；不匹配 Grammar Focus / Unit 标题等正文结构。
+        if re.fullmatch(
+                r"[•·.*\s]*(?:notes\s+on\s+the\s+text|tapescripts?|pronunciation|"
+                r"grammar|words\s+and\s+expressions\s+in\s+each\s+unit|"
+                r"vocabulary\s+index|name\s+list|irregular\s+verbs)[•·.*\s]*",
+                stripped, re.I):
+            continue
+        # 常见扫描页页眉：只含书名/单元名的短行保留 Unit 标题，其他剔除。
+        if re.fullmatch(r"Go\s+for\s+it!?", stripped, re.I):
+            continue
+        out.append(s)
+    return "\n".join(out).strip()
+
+
+def _middle_unit(text: str) -> str:
+    m = re.search(r"\bstarter\s+unit\s*([1-3])?\b", text, re.I)
+    if m:
+        return f"Starter Unit {m.group(1) or ''}".strip()
+    m = re.search(r"\bunit\s*(1[0-4]|[1-9])\b", text, re.I)
+    return f"Unit {m.group(1)}" if m else ""
+
+
+def _first_title_page(texts: list[str], pattern: re.Pattern,
+                      lo: int, hi: int) -> int | None:
+    for i in range(max(0, lo), min(len(texts), hi + 1)):
+        text = texts[i] or ""
+        # 五册的封面、前言和跨页 Contents 均在前 20 页；目录会列出全部
+        # 附录名称，因此前 20 页不能作为任何书末章节的起点。
+        if i < MIDDLE_APPENDIX_SEARCH_MIN_PAGE:
+            continue
+        if pattern.search(text):
+            return i
+    return None
+
+
+def _looks_like_first_vocab_page(text: str) -> bool:
+    """识别没有稳定页眉的词汇表首页：Unit 1/Starter 1 + 密集音标。"""
+    if not re.search(r"\b(?:starter\s+unit\s*1|unit\s*1)\b", text, re.I):
+        return False
+    return text.count("/") >= 8 and bool(re.search(r"\bp\.\s*\d+", text, re.I))
+
+
+def extract_middle(pdf_path: Path, out_path: Path, ocr_mode: str = "auto",
+                   dpi: int = 220) -> int:
+    if not pdf_path.exists():
+        sys.stderr.write(f"PDF 不存在：{pdf_path}\n")
+        return 2
+
+    doc = pymupdf.open(pdf_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    provider = _SeniorTextProvider(doc, pdf_path, out_path, ocr_mode, dpi,
+                                   column_mode="center")
+    scanned = provider.is_probably_scanned()
+
+    # 初中教材的附录边界以真实标题为准。整册先 OCR 并逐页缓存，避免因目录
+    # 页码识别错误而漏抓词汇表；最终输出时仍严格跳过 Notes/Index/Name List。
+    provider.preload_ocr(0, doc.page_count - 1)
+    texts = [provider.get(i) or "" for i in range(doc.page_count)]
+    front_end = min(MIDDLE_FRONT_PAGES, doc.page_count)
+
+    notes_i = _first_title_page(texts, MIDDLE_NOTES_RE, front_end, doc.page_count - 1)
+    tapes_lo = notes_i if notes_i is not None else front_end
+    tapes_i = _first_title_page(texts, MIDDLE_TAPES_RE, tapes_lo, doc.page_count - 1)
+    pron_i = _first_title_page(texts, MIDDLE_PRON_RE,
+                               tapes_i if tapes_i is not None else tapes_lo,
+                               doc.page_count - 1)
+    # 词汇表一定在 Tapescripts / Pronunciation 之后。从附录区间查找，
+    # 避免 Contents 或正文单元标题中的同名提示造成误定位。
+    words_lo = next((x for x in (pron_i, tapes_i, notes_i)
+                     if x is not None), front_end)
+    words_i = _first_title_page(texts, MIDDLE_WORDS_RE, words_lo, doc.page_count - 1)
+    if words_i is None:
+        # 八上等扫描件的词汇首页页眉可能未被 OCR 成完整标题。
+        search_lo = max(words_lo, int(doc.page_count * 0.75))
+        for i in range(search_lo, doc.page_count):
+            if _looks_like_first_vocab_page(texts[i]):
+                words_i = i
+                break
+    elif words_i > 0 and _looks_like_first_vocab_page(texts[words_i - 1]):
+        words_i -= 1
+    vocab_i = _first_title_page(texts, MIDDLE_VOCAB_INDEX_RE,
+                               words_i if words_i is not None else words_lo,
+                               doc.page_count - 1)
+    names_i = _first_title_page(texts, MIDDLE_NAME_LIST_RE,
+                               vocab_i if vocab_i is not None else words_lo,
+                               doc.page_count - 1)
+
+    # Grammar 附录位于 Pronunciation 与分单元词汇表之间；只在该区间匹配，
+    # 避免把正文中的 Grammar Focus 当成书末 Grammar 总附录。
+    grammar_i = None
+    grammar_lo = next((x for x in (pron_i, tapes_i) if x is not None), front_end)
+    grammar_hi = (words_i - 1) if words_i is not None else doc.page_count - 1
+    for i in range(grammar_lo, grammar_hi + 1):
+        if re.search(r"(?im)^\s*grammar\s*$", texts[i]):
+            grammar_i = i
+            break
+
+    # 正文范围：front_end 到 Notes/Tapescripts 之前。
+    body_hi = next((x - 1 for x in (notes_i, tapes_i) if x is not None),
+                   (grammar_i or words_i or doc.page_count) - 1)
+    body_hi = min(body_hi, doc.page_count - 1)
+
+    lines: list[str] = [
+        f"# 人教版 Go for it! 初中英语关键页提取 · {pdf_path.name}",
+        f"总页数：{doc.page_count}",
+        f"识别模式：middle；整册疑似扫描件：{'是' if scanned else '否'}",
+        "说明：Tapescripts 仅供内部提炼干扰项与节奏，正式出题必须原创改写。",
+        "",
+        "章节定位（以下均为从 1 开始的 PDF 页码）："
+        f"Notes={None if notes_i is None else notes_i + 1}, "
+        f"Tapescripts={None if tapes_i is None else tapes_i + 1}, "
+        f"Pronunciation={None if pron_i is None else pron_i + 1}, "
+        f"Grammar={None if grammar_i is None else grammar_i + 1}, "
+        f"Words={None if words_i is None else words_i + 1}, "
+        f"Vocabulary Index={None if vocab_i is None else vocab_i + 1}, "
+        f"Name List={None if names_i is None else names_i + 1}",
+        "",
+    ]
+
+    kept = 0
+    current_unit = ""
+    low_text_pages: list[tuple[int, str]] = []
+
+    def emit(i: int, section: str, text: str | None = None) -> None:
+        nonlocal kept
+        raw = texts[i] if text is None else text
+        cleaned = _middle_clean_lines(raw)
+        if MIDDLE_AD_RE.search(raw) and _effective_text_len(cleaned) < 120:
+            return
+        if _effective_text_len(cleaned) < 20:
+            return
+        kept += 1
+        lines.extend([
+            "=" * 72,
+            f"## PDF 第 {i + 1} 页 | {current_unit or 'Front / Appendix'} | {section}",
+            "=" * 72,
+            cleaned,
+            "",
+        ])
+
+    # 1) 封面、前言、Contents（广告插页跳过）
+    for i in range(front_end):
+        if MIDDLE_AD_RE.search(texts[i]) and "contents" not in texts[i].lower():
+            continue
+        emit(i, "封面 / 前言 / Contents")
+
+    # 2) 各单元首页 Language Goals、Grammar Focus、Self Check
+    for i in range(front_end, body_hi + 1):
+        raw = texts[i]
+        u = _middle_unit(raw)
+        if u and (MIDDLE_LANGUAGE_GOALS_RE.search(raw) or
+                  re.search(r"(?im)^\s*unit\s*(?:[1-9]|1[0-4])\s*$", raw)):
+            current_unit = u
+        hits: list[str] = []
+        if MIDDLE_GRAMMAR_FOCUS_RE.search(raw):
+            hits.append("Grammar Focus")
+        if MIDDLE_SELF_CHECK_RE.search(raw):
+            hits.append("Self Check")
+        if MIDDLE_LANGUAGE_GOALS_RE.search(raw) and u:
+            hits.append(f"Unit opening · {u} · Topics / Functions / Structures")
+        if not hits:
+            continue
+        emit(i, " / ".join(hits))
+
+    def emit_range(lo: int | None, hi: int | None, section: str,
+                   stop: int | None = None) -> None:
+        nonlocal current_unit
+        if lo is None:
+            return
+        if hi is None:
+            hi = (stop - 1) if stop is not None else doc.page_count - 1
+        hi = min(hi, doc.page_count - 1)
+        for i in range(lo, hi + 1):
+            # 双保险：遇到下一大节标题即停止。
+            if stop is not None and i >= stop:
+                break
+            u = _middle_unit(texts[i])
+            if u:
+                current_unit = u
+            emit(i, section)
+            if _effective_text_len(texts[i]) < MIDDLE_MIN_TEXT:
+                low_text_pages.append((i + 1, section))
+
+    # 3) Tapescripts（整段）与 Pronunciation（连读等语音要点）
+    emit_range(tapes_i, (pron_i - 1) if pron_i is not None else None,
+               "Tapescripts（内部教研用，禁止照搬原句）",
+               stop=pron_i)
+    emit_range(pron_i, (grammar_i - 1) if grammar_i is not None else
+               ((words_i - 1) if words_i is not None else None),
+               "Pronunciation / Liaison", stop=grammar_i or words_i)
+
+    # 4) Grammar 附录（若存在）
+    emit_range(grammar_i, (words_i - 1) if words_i is not None else None,
+               "Grammar 附录", stop=words_i)
+
+    # 5) Words and Expressions in Each Unit：严格到 Vocabulary Index 之前。
+    #    每页复用 OCR helper 的左栏优先顺序；解析阶段再按 page_width/2 校验。
+    words_hi = (vocab_i - 1) if vocab_i is not None else (
+        (names_i - 1) if names_i is not None else doc.page_count - 1)
+    if words_i is not None:
+        for i in range(words_i, min(words_hi, doc.page_count - 1) + 1):
+            if vocab_i is not None and i >= vocab_i:
+                break
+            raw = texts[i]
+            u = _middle_unit(raw)
+            if u:
+                current_unit = u
+            emit(i, "Words and Expressions in Each Unit（分单元词汇/短语）")
+            if _effective_text_len(raw) < MIDDLE_MIN_TEXT:
+                low_text_pages.append((i + 1, "Words and Expressions"))
+    else:
+        low_text_pages.append((-1, "Words and Expressions in Each Unit 标题未定位"))
+
+    failed = sorted(set(provider.failed_ocr))
+    warning_pages = sorted(set(p for p, _ in low_text_pages if p > 0))
+    lines.extend(["", f"--- 初中提取完成：输出关键页 {kept} / {doc.page_count} 页 ---"])
+    lines.append("--- 已跳过：二维码广告、Notes on the Text、Vocabulary Index、Name List ---")
+    if provider.ocr_pages:
+        lines.append(f"--- Vision OCR：{len(provider.ocr_pages)} 页，缓存于 {provider.cache_dir} ---")
+    if words_i is None or vocab_i is None:
+        lines.append("--- ⚠ 附录边界未完整定位：必须人工核查，严禁据记忆补写词表 ---")
+    if failed or warning_pages:
+        lines.append("--- \033[31m⚠ 以下页面无有效文字/OCR 失败，禁止凭记忆补写：\033[0m ---")
+        for p in failed:
+            lines.append(f"    - PDF 第 {p + 1} 页：OCR 失败")
+        for p in warning_pages:
+            lines.append(f"    - PDF 第 {p} 页：关键附录文字不足，需人工复核")
+
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+    print(f"✓ 初中提取完成：{out_path}（关键页 {kept}/{doc.page_count}；扫描册={scanned}）")
+    def _pdf_page(index: int | None) -> int | None:
+        return None if index is None else index + 1
+
+    print(f"  附录定位（PDF 页）：Notes={_pdf_page(notes_i)}, "
+          f"Tapes={_pdf_page(tapes_i)}, Pron={_pdf_page(pron_i)}, "
+          f"Grammar={_pdf_page(grammar_i)}, Words={_pdf_page(words_i)}, "
+          f"VocabIndex={_pdf_page(vocab_i)}, NameList={_pdf_page(names_i)}")
+    if provider.ocr_pages:
+        print(f"  OCR：{len(provider.ocr_pages)} 页（缓存 {provider.cache_dir}）")
+    if failed or warning_pages or words_i is None:
+        print("\033[31m⚠ 检测到扫描页/关键附录提取异常："
+              f"OCR失败 {len(set(failed))} 页，低文字关键页 {len(set(warning_pages))} 页，"
+              f"words_title={'未定位' if words_i is None else '已定位'}。"
+              "详见输出末尾；严禁凭记忆编造词表。\033[0m")
+    return 0
+
+
 def detect_stage(pdf_path: Path) -> str:
-    """auto：路径含 senior/高中，或前 10 页出现高中标志 → senior，否则 primary。"""
+    """auto：路径/内容含初中标志 → middle；再识别高中，否则 primary。"""
     parts = {p.lower() for p in pdf_path.parts}
-    if "senior" in parts or "高中" in str(pdf_path):
+    path_text = str(pdf_path)
+    if "middle" in parts or "初中" in path_text or "go for it" in path_text.lower():
+        return "middle"
+    if "senior" in parts or "高中" in path_text:
         return "senior"
+    doc = None
     try:
         doc = pymupdf.open(pdf_path)
         sample = "\n".join((doc[i].get_text("text") or "")
-                           for i in range(min(10, doc.page_count)))
-        doc.close()
+                           for i in range(min(12, doc.page_count)))
+        low = sample.lower()
+        if ("target language" in low and "tapescripts" in low) or "go for it" in low:
+            return "middle"
+        if "普通高中" in sample or "WELCOME UNIT" in sample.upper():
+            return "senior"
+
+        # 纯扫描初中册的前几页没有原生文字层。仅在样本文字很少时补做前 12 页
+        # 轻量 OCR；优先复用正式提取缓存，不触发整册识别。
+        if _effective_text_len(sample) < 120 and sys.platform == "darwin":
+            probe_out = Path("/tmp/elv_stage_detect/probe.md")
+            provider = _SeniorTextProvider(doc, pdf_path, probe_out, "auto", 180)
+            provider.preload_ocr(0, min(11, doc.page_count - 1))
+            probe = "\n".join(provider.get(i) or ""
+                              for i in range(min(12, doc.page_count)))
+            probe_low = probe.lower()
+            if (("target language" in probe_low and "tapescripts" in probe_low)
+                    or "go for it" in probe_low
+                    or ("words and expressions in each unit" in probe_low
+                        and "vocabulary index" in probe_low)):
+                return "middle"
+            if "普通高中" in probe or "WELCOME UNIT" in probe.upper():
+                return "senior"
+        return "primary"
     except Exception:  # noqa: BLE001
         return "primary"
-    if "普通高中" in sample or "WELCOME UNIT" in sample.upper():
-        return "senior"
-    return "primary"
+    finally:
+        if doc is not None:
+            doc.close()
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="提取人教版电子课本关键页文本（小学/高中，双栏防串行）")
+    p = argparse.ArgumentParser(description="提取人教版电子课本关键页文本（小学/初中/高中，双栏防串行）")
     p.add_argument("--pdf", required=True, help="电子课本 PDF 路径")
     p.add_argument("--out", required=True, help="中间文本输出路径（.md 或 .txt）")
-    p.add_argument("--stage", choices=["primary", "senior", "auto"], default="auto",
-                   help="教材阶段：primary 小学 PEP / senior 高中 2019 / auto 自动识别（默认）")
+    p.add_argument("--stage", choices=["primary", "middle", "senior", "auto"], default="auto",
+                   help="教材阶段：primary 小学 PEP / middle 初中 Go for it! / "
+                        "senior 高中 2019 / auto 自动识别（默认）")
     p.add_argument("--ocr", choices=["auto", "off"], default="auto",
                    help="扫描页兜底：auto 调 macOS Vision OCR（默认）；off 仅渲染/标记扫描页")
     p.add_argument("--ocr-dpi", type=int, default=220, help="OCR 渲染 DPI（默认 220）")
@@ -736,6 +1084,8 @@ def main(argv=None) -> int:
         print(f"[stage=auto] 识别为：{stage}")
     if stage == "senior":
         return extract_senior(pdf, out, ocr_mode=args.ocr, dpi=args.ocr_dpi)
+    if stage == "middle":
+        return extract_middle(pdf, out, ocr_mode=args.ocr, dpi=args.ocr_dpi)
     return extract(pdf, out)
 
 

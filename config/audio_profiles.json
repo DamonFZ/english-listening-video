@@ -24,7 +24,25 @@
     "voice_type": "",
     "target_words": "28-34",
     "target_duration_sec": 10,
-    "aliases": ["junior", "middle_g7", "middle_g8", "middle_g9", "g7", "g8", "g9"]
+    "aliases": [
+      "junior",
+      "middle_g7",
+      "middle_g8",
+      "middle_g9",
+      "middle_g7_up",
+      "middle_g7_down",
+      "middle_g8_up",
+      "middle_g8_down",
+      "middle_g9_full",
+      "g7",
+      "g8",
+      "g9",
+      "g7_up",
+      "g7_down",
+      "g8_up",
+      "g8_down",
+      "g9_full"
+    ]
   },
   "senior": {
     "name": "高中",
