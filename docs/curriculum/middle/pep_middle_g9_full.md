@@ -11,7 +11,7 @@
 | 适用音频档位 | `middle`：`speed_ratio=1.00`，`sentence_pause_sec=0.12s`，目标时长约 **10 秒**，正文 **28～34 词** |
 | 附录范围 | 跳过 Notes on the Text、Vocabulary Index、Name List；保留 Tapescripts / Pronunciation / Grammar / Words and Expressions in Each Unit 的教研提炼 |
 
-> **提取与校对说明**：原 PDF 共 199 页，全部页面无原生文字层，为纯扫描件；已逐页 Vision OCR，并按 Contents、Grammar Focus、Self Check 与书末分单元词汇表核对，重点检查 Unit 1–14 无截断。 词条以书末 *Words and Expressions in Each Unit* 为范围，已去音标和页码；使用同版本顺序词表及 OCR 单元锚点核对漏项、错字与粘连，中文释义按教材语境理解。Tapescripts 仅用于归纳干扰和语流，**后续出题必须 100% 原创改写，严禁直接抄写或朗读教材原句**。
+> **提取与校对说明**：原 PDF 共 199 页，全部页面无原生文字层，为纯扫描件；已逐页 Vision OCR，并按 Contents、Grammar Focus、Self Check 与书末分单元词汇表核对，重点检查 Unit 1–14 无截断；参考顺序表漏收的 temple 已依据 PDF 第 176 页补入 U8。 词条以书末 *Words and Expressions in Each Unit* 为范围，已去音标和页码；使用同版本顺序词表及 OCR 单元锚点核对漏项、错字与粘连，中文释义按教材语境理解。Tapescripts 仅用于归纳干扰和语流，**后续出题必须 100% 原创改写，严禁直接抄写或朗读教材原句**。
 
 ---
 
@@ -617,7 +617,7 @@
 
 **单元主题与交际功能（Topic & Functions）**：物品归属、事件推测与神秘现象；用 must / might / could / can’t 作推断。
 
-### 1. 核心词汇与短语（全量 49 条，按教材单元归档）
+### 1. 核心词汇与短语（全量 50 条，按教材单元归档）
 
 - **whose** — pron. 谁的（疑问代词）
 - **truck** — n. 卡车；交易；手推车；adj. （美）运货汽车的；vt. 交易；以卡车运输；vi. 驾驶卡车；以物易物
@@ -648,6 +648,7 @@
 - **mystery** — n. 秘密，谜；神秘，神秘的事物；推理小说，推理剧；常作 mysteries 秘技，秘诀
 - **receive** — vt. 收到；接待；接纳；vi. 接收
 - **historian** — n. 历史学家
+- **temple** — n. 庙宇；寺院；圣殿
 - **leader** — n. 领导者；首领；指挥者
 - **midsummer** — n. 仲夏；盛夏；夏至；adj. 仲夏的
 - **medical** — adj. 医学的；药的；内科的；n. 医生；体格检查

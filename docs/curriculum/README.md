@@ -35,12 +35,12 @@
 |---|---|---|---:|---:|---:|---|
 | 七年级上册 | 2012 审定版 Go for it! | [pep_middle_g7_up.md](./middle/pep_middle_g7_up.md) | Starter 1–3（合并简表）+ U1–U9 | 434 | 36 | ✅ 已入库（全书扫描 OCR，词汇锚点校对） |
 | 七年级下册 | 2012 审定版 Go for it! | [pep_middle_g7_down.md](./middle/pep_middle_g7_down.md) | U1–U12 | 536 | 48 | ✅ 已入库（全书扫描 OCR，词汇锚点校对） |
-| 八年级上册 | 2012 审定版 Go for it! | [pep_middle_g8_up.md](./middle/pep_middle_g8_up.md) | U1–U10 | 466 | 40 | ✅ 已入库（全书扫描 OCR，补入 pie / mashed / pumpkin） |
+| 八年级上册 | 2012 审定版 Go for it! | [pep_middle_g8_up.md](./middle/pep_middle_g8_up.md) | U1–U10 | 470 | 40 | ✅ 已入库（全书扫描 OCR；补入 enjoyable / make the soccer team / build / Japan / go to the doctor / pie / mashed / pumpkin，并修正 agree 归属） |
 | 八年级下册 | 2012 审定版 Go for it! | [pep_middle_g8_down.md](./middle/pep_middle_g8_down.md) | U1–U10 | 540 | 40 | ✅ 已入库（全书扫描 OCR，词汇锚点校对） |
-| 九年级全一册 | 2012 审定版 Go for it! | [pep_middle_g9_full.md](./middle/pep_middle_g9_full.md) | **U1–U14（14 个完整单元）** | 671 | 56 | ✅ 已入库（全书扫描 OCR，逐单元核对无截断） |
+| 九年级全一册 | 2012 审定版 Go for it! | [pep_middle_g9_full.md](./middle/pep_middle_g9_full.md) | **U1–U14（14 个完整单元）** | 672 | 56 | ✅ 已入库（全书扫描 OCR，逐单元核对无截断；补入 temple） |
 
 **初中说明**：
-- 五册共 **55 个正式 Unit**（9 + 12 + 10 + 10 + 14），另有七上 Starter Units 1–3 入门合并表；词条/短语合计 **2,647 条**，A/B 选题 **220 个**。计数按各册单元收录条目相加，包含短语、专名与教材人名，未做跨册去重。
+- 五册共 **55 个正式 Unit**（9 + 12 + 10 + 10 + 14），另有七上 Starter Units 1–3 入门合并表；词条/短语合计 **2,652 条**，A/B 选题 **220 个**。计数按各册单元收录条目相加，包含短语、专名与教材人名，未做跨册去重。
 - 五册 PDF 合计 **788 页**，均无原生文字层，属于纯扫描件；已使用 macOS Vision OCR 逐页识别并缓存。OCR 未出现整册失败，书末 *Words and Expressions in Each Unit* 均已定位。扫描件可能存在个别字符识别误差，正式出题前仍须对照单元词条确认拼写与释义；**任何无法辨认的词都不得凭记忆补造**。
 - 每单元包含 Topic & Functions、全量词汇与短语、核心句型、语法红线、2～3 条中考向干扰与连读提示、4 个 A/B 选题。Tapescripts 只供内部教研，**严禁直接抄写或朗读教材原句**，后续题目必须重新创作。
 - 提取脚本：`scripts/extract_textbook.py --stage middle`，支持按路径或 `Target Language` / `Tapescripts` 自动识别，过滤 Notes、Vocabulary Index、Name List 与广告页，并对低文字附录页给出红色警告。

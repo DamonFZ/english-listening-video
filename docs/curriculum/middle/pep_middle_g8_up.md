@@ -11,7 +11,7 @@
 | 适用音频档位 | `middle`：`speed_ratio=1.00`，`sentence_pause_sec=0.12s`，目标时长约 **10 秒**，正文 **28～34 词** |
 | 附录范围 | 跳过 Notes on the Text、Vocabulary Index、Name List；保留 Tapescripts / Pronunciation / Grammar / Words and Expressions in Each Unit 的教研提炼 |
 
-> **提取与校对说明**：原 PDF 共 156 页，全部页面无原生文字层，为纯扫描件；已逐页 Vision OCR，并按 Contents、Grammar Focus、Self Check 与书末分单元词汇表核对。参考顺序表漏收的 pie / mashed / pumpkin 已依据 PDF 第 139 页补入 U8。 词条以书末 *Words and Expressions in Each Unit* 为范围，已去音标和页码；使用同版本顺序词表及 OCR 单元锚点核对漏项、错字与粘连，中文释义按教材语境理解。Tapescripts 仅用于归纳干扰和语流，**后续出题必须 100% 原创改写，严禁直接抄写或朗读教材原句**。
+> **提取与校对说明**：原 PDF 共 156 页，全部页面无原生文字层，为纯扫描件；已逐页 Vision OCR，并按 Contents、Grammar Focus、Self Check 与书末分单元词汇表核对。参考顺序表漏收的 pie / mashed / pumpkin 已依据 PDF 第 139 页补入 U8；另据 PDF 第 131、137、138、139 页补入 U1 enjoyable、U6 make the soccer team、U7 build / Japan、U9 go to the doctor，并将 agree 从 U6 修正到 U7（PDF 138 页），`agree with` 仅作正文搭配、不计入分单元词表。 词条以书末 *Words and Expressions in Each Unit* 为范围，已去音标和页码；使用同版本顺序词表及 OCR 单元锚点核对漏项、错字与粘连，中文释义按教材语境理解。Tapescripts 仅用于归纳干扰和语流，**后续出题必须 100% 原创改写，严禁直接抄写或朗读教材原句**。
 
 ---
 
@@ -19,7 +19,7 @@
 
 **单元主题与交际功能（Topic & Functions）**：假期去向、活动与感受；用一般过去时谈论度假。
 
-### 1. 核心词汇与短语（全量 52 条，按教材单元归档）
+### 1. 核心词汇与短语（全量 53 条，按教材单元归档）
 
 - **anyone** — pron. 任何人；任何一个
 - **anywhere** — n. 任何地方；adv. 在任何地方；无论何处
@@ -39,6 +39,7 @@
 - **bored** — v. 使厌烦（bore的过去式）；烦扰；adj. 无聊的；无趣的；烦人的
 - **someone** — pron. 有人，某人
 - **diary** — n. 日志，日记；日记簿
+- **enjoyable** — adj. 有乐趣的；令人愉快的
 - **activity** — n. 活动；行动；活跃
 - **decide** — vi. 决定，下决心；vt. 决定；解决；判决
 - **try** — n. 尝试；努力；试验；vt. 试图，努力；试验；审判；考验；vi. 尝试；努力；试验
@@ -457,7 +458,7 @@
 
 **单元主题与交际功能（Topic & Functions）**：未来职业、理想与新年计划；用 be going to 表达打算。
 
-### 1. 核心词汇与短语（全量 50 条，按教材单元归档）
+### 1. 核心词汇与短语（全量 49 条，按教材单元归档）
 
 - **grow up** — na. 长大
 - **computer programmer** — un. 计算机程序员；计算机程序设计员；计算机程设计员
@@ -480,6 +481,7 @@
 - **send** — n. 上升运动；vi. 派人；寄信；vt. 发送，寄；派遣；使进入；发射
 - **resolution** — n. [物] 分辨率；决议；解决；决心
 - **team** — n. 队；组；vt. 使合作；vi. 合作
+- **make the soccer team** — 成为足球队的一员
 - **foreign** — adj. 外国的；外交的；异质的；不相关的
 - **able** — adj. 能；[经管] 有能力的；能干的
 - **be able to** — v. 能够
@@ -499,8 +501,6 @@
 - **hobby** — n. 嗜好；业余爱好
 - **weekly** — n. 周刊；adj. 每周的；周刊的；一周一次的；adv. 每周一次；逐周
 - **schoolwork** — n. 家庭作业；学校作业
-- **agree** — vi. vi. 同意，意见一致；约定，商定；vt. 同意，赞成；承认；约定，商定
-- **agree with** — na. 适合；赞同；与…一致
 - **own** — vt. 拥有；承认；vi. 承认；adj. 自己的；特有的；n. 自己的
 - **personal** — n. 人事消息栏；人称代名词；adj. 个人的；身体的；亲自的
 - **relationship** — n. 关系；关联
@@ -515,7 +515,7 @@
 - What do you want to be when you grow up? — I want to be an engineer.
 - How are you going to do that? — I’m going to study math really hard.
 - Where are you going to work? — I’m going to move to Shanghai.
-- I’m going to make a soccer team.
+- I’m going to make the soccer team.
 - Most resolutions have to do with self-improvement.
 
 ### 3. 核心语法与出题红线
@@ -546,7 +546,7 @@
 
 **单元主题与交际功能（Topic & Functions）**：未来世界、机器人、环境与预测；用 will 谈论未来。
 
-### 1. 核心词汇与短语（全量 44 条，按教材单元归档）
+### 1. 核心词汇与短语（全量 47 条，按教材单元归档）
 
 - **paper** — n. 纸；论文；文件；报纸；adj. 纸做的；vt. 用纸糊；用纸包装；vi. 贴糊墙纸；发交通违章传票
 - **pollution** — n. 污染；污染物
@@ -561,6 +561,7 @@
 - **play a part** — na. 扮演…角色；假装
 - **peace** — n. 和平；平静；和睦；秩序
 - **sea** — n. 海；海洋；许多；大量
+- **build** — v. 建筑；建造（built / bɪlt/）
 - **sky** — n. 天空；顶点；vt. 把…投向空中；把…挂得过高；vi. 踢或击高空球；把桨叶翘得过高；飞涨
 - **astronaut** — n. 宇航员，航天员；太空旅行者
 - **apartment** — n. 公寓；房间
@@ -573,9 +574,11 @@
 - **already** — adv. 已经，早已；先前
 - **factory** — n. 工厂；制造厂；代理店
 - **over and over again** — na. 翻来覆去
+- **Japan** — n. 日本
 - **believe** — vi. 信任；料想；笃信宗教；vt. 相信；认为；信任
 - **disagree** — vi. 不同意；不一致；争执；不适宜
 - **even** — adj. [数] 偶数的；平坦的；相等的；adv. 甚至；即使；还；实际上；vt. 使平坦；使相等；vi. 变平；变得可比较；成为相等
+- **agree** — v. 同意；赞成；应允
 - **hundreds of** — na. 好几百
 - **shape** — n. 形状；模型；身材；具体化；vt. 形成；塑造，使成形；使符合；vi. 形成；成形；成长
 - **fall** — n. 下降；秋天；瀑布；adj. 秋天的；vi. 落下；变成；来临；减弱；vt. 砍倒；击倒
@@ -597,6 +600,7 @@
 
 - What will the future be like? — Cities will be more crowded and polluted.
 - Will people have robots? — Yes, they will. / No, they won’t.
+- People may disagree with those predictions.（`agree with` 为正文常用搭配，不计入分单元词表条目。）
 - There will be fewer trees and more pollution.
 - People will live to be 200 years old.
 - Scientists are trying to make robots look like humans.
@@ -713,10 +717,11 @@
 
 **单元主题与交际功能（Topic & Functions）**：邀请、回复、日期与日程；用 can / might 发出、接受或婉拒邀请。
 
-### 1. 核心词汇与短语（全量 45 条，按教材单元归档）
+### 1. 核心词汇与短语（全量 46 条，按教材单元归档）
 
 - **prepare for** — 准备；为…作准备；为…做准备
 - **exam** — n. 考试；测验
+- **go to the doctor** — 去看医生
 - **flu** — n. 流感
 - **available** — adj. 可获得的；可购得的；可找到的；有空的
 - **another time** — na. 下次
